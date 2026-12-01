@@ -56,6 +56,8 @@ export function formatDate(d: LocalDate | null | undefined, today: LocalDate = t
   const sameYear = d.slice(0, 4) === today.slice(0, 4);
   return fmt({ weekday: "short", day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) }).format(noon(d));
 }
+/** "1 de diciembre". */
+export const formatDayMonth = (d: LocalDate) => fmt({ day: "numeric", month: "long" }).format(noon(d));
 export const formatDayLong = (d: LocalDate) => fmt({ weekday: "long", day: "numeric", month: "long" }).format(noon(d));
 export const formatMonth = (ym: YearMonth) => fmt({ month: "long", year: "numeric" }).format(noon(`${ym}-01`));
 export const formatRange = (a: LocalDate, b: LocalDate) =>

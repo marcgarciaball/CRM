@@ -19,6 +19,8 @@ export type ActionState = {
   warning?: string;
   /** Enlace al registro recién creado (creación rápida sin salir de la página). */
   href?: string;
+  /** Versión nueva del registro tras guardar (guardado automático de notas). */
+  version?: number;
 } | null;
 
 type Result = { redirect?: string; state?: ActionState } | void;
@@ -26,9 +28,10 @@ type Result = { redirect?: string; state?: ActionState } | void;
 /**
  * Envoltorio común de las acciones de servidor: exige sesión y perfil activo,
  * ejecuta en una transacción con la identidad de la persona (RLS + triggers),
- * traduce errores y refresca los datos mostrados.
+ * traduce errores y refresca los datos mostrados. Con `revalidate: false` no refresca nada (guardado automático: el
+ * editor ya tiene lo guardado y refrescar la página a cada pausa al escribir sería un gasto inútil).
  */
-export async function run(fn: (q: Q, user: Profile) => Promise<Result>): Promise<ActionState> {
+export async function run(fn: (q: Q, user: Profile) => Promise<Result>, opts: { revalidate?: boolean } = {}): Promise<ActionState> {
   const user = await requireUser();
   let result: Result;
   try {
@@ -37,7 +40,7 @@ export async function run(fn: (q: Q, user: Profile) => Promise<Result>): Promise
     const err = toAppError(e);
     return { error: err.message, conflict: err.code === "conflict" };
   }
-  revalidatePath("/", "layout");
+  if (opts.revalidate !== false) revalidatePath("/", "layout");
   scheduleNoticeEmails();
   if (result?.redirect) redirect(result.redirect);
   return result?.state ?? { ok: true };
