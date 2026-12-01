@@ -64,6 +64,10 @@
     [
       "20261201000011_email_notices.sql",
       "select exists (select 1 from pg_attribute where attrelid = to_regclass('public.profiles') and attname = 'email_notices' and not attisdropped) as ok"
+    ],
+    [
+      "20261201000020_ideas.sql",
+      "select to_regclass('public.ideas') is not null as ok"
     ]
   ]
 }
