@@ -18,7 +18,7 @@ export function ActionForm({
   resetOnSuccess?: boolean; warnUnsaved?: boolean; version?: number; secondary?: ReactNode; submitClassName?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, null);
-  useSavingSignal(pending);
+  useSavingSignal(pending, state?.error);
   const [dirty, setDirty] = useState(false);
   // Versión del registro con la que se cargaron los campos (concurrencia optimista).
   const [base, setBase] = useState(version);
@@ -66,7 +66,8 @@ export function ActionForm({
   // Envío manual: evita que React vacíe el formulario si la acción devuelve un error.
   const submit = (extra?: Record<string, string>) => {
     const form = ref.current;
-    if (!form || !form.reportValidity()) return;
+    // Mientras guarda no se vuelve a enviar (p. ej. pulsando Intro otra vez).
+    if (pending || !form || !form.reportValidity()) return;
     const fd = new FormData(form);
     for (const [k, v] of Object.entries(extra ?? {})) fd.set(k, v);
     setDismissed(false);
@@ -115,9 +116,9 @@ export function ActionButton({
   action: Action; fields: Record<string, string>; confirm?: string; children: ReactNode; className?: string; title?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, null);
-  useSavingSignal(pending);
+  useSavingSignal(pending, state?.error);
   const run = () => {
-    if (confirm && !window.confirm(confirm)) return;
+    if (pending || (confirm && !window.confirm(confirm))) return;
     const fd = new FormData();
     for (const [k, v] of Object.entries(fields)) fd.set(k, v);
     startTransition(() => formAction(fd));
@@ -141,7 +142,7 @@ export function ActionSelect({
   action: Action; fields: Record<string, string>; name: string; value: string; options: { id: string; label: string }[]; label: string;
 }) {
   const [state, formAction, pending] = useActionState(action, null);
-  useSavingSignal(pending);
+  useSavingSignal(pending, state?.error);
   return (
     <span className="inline-flex flex-col">
       <select aria-label={label} className="field !min-h-8 !w-auto !py-1 !text-xs" value={value} disabled={pending} aria-busy={pending}

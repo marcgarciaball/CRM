@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { logoutAction } from "@/app/actions/account";
+import { SubmitButton } from "@/components/saving";
 
 export const metadata: Metadata = { title: "Sin acceso" };
 
@@ -12,7 +13,7 @@ export default function NoAccessPage() {
           No tienes acceso. Tu cuenta no ha sido invitada o está desactivada. Pide acceso a quien te invitó.
         </p>
         <form action={logoutAction} className="mt-4">
-          <button type="submit" className="btn btn-secondary">Cerrar sesión</button>
+          <SubmitButton className="btn btn-secondary" pendingLabel="Cerrando sesión…">Cerrar sesión</SubmitButton>
         </form>
       </div>
     </main>

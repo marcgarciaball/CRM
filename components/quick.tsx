@@ -19,7 +19,7 @@ const QUICK = { task: quickTaskAction, deliverable: quickDeliverableAction } as 
 
 function useQuick(kind: keyof typeof QUICK) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(QUICK[kind] as Action, null);
-  useSavingSignal(pending);
+  useSavingSignal(pending, state?.error);
   const send = (id: string, field: string, value: string) => {
     const fd = new FormData();
     fd.set("id", id);

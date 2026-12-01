@@ -157,3 +157,10 @@ summary::-webkit-details-marker {
     @apply inline-block px-1.5 py-0.5 text-[13px] text-muted hover:bg-subtle hover:text-ink;
   }
 }
+
+/* Guardando (components/saving.tsx): barra de carga arriba y cursor de espera en toda la página. */
+@keyframes saving-bar {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+html.is-saving, html.is-saving * { cursor: progress !important; }

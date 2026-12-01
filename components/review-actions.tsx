@@ -14,7 +14,7 @@ export function ReviewActions({ token, deliverable, revision, canDecide, default
   token: string; deliverable: string; revision: number; canDecide: boolean; defaultName: string;
 }) {
   const [state, action, pending] = useActionState(reviewDecideAction, null);
-  useSavingSignal(pending);
+  useSavingSignal(pending, state?.error);
   const nameRef = useRef<HTMLInputElement>(null);
   const commentRef = useRef<HTMLTextAreaElement>(null);
   // El nombre guardado en este navegador manda sobre el del enlace.

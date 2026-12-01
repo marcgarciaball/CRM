@@ -7,7 +7,7 @@ import { useSavingSignal } from "@/components/saving";
 /** Crea un enlace de revisión y lo enseña una sola vez, listo para copiar y mandar. */
 export function ReviewLinkCreator({ clientId }: { clientId: string }) {
   const [state, action, pending] = useActionState(createReviewLinkAction, null);
-  useSavingSignal(pending);
+  useSavingSignal(pending, state?.error);
   const [copied, setCopied] = useState<string | null>(null);
   const url = state?.href ? `${window.location.origin}${state.href}` : null;
   return (

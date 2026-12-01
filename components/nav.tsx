@@ -1,6 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
+import type { LucideIcon } from "lucide-react";
+import { Spinner } from "@/components/saving";
 import { useParams, usePathname } from "next/navigation";
 import { Building2, CalendarDays, ChartColumn, Home, LayoutDashboard, Lightbulb, Link2, ListChecks, Megaphone, PiggyBank } from "lucide-react";
 import { clientPath } from "@/lib/paths";
@@ -21,6 +23,12 @@ const itemsFor = (clientId?: string) => clientId
     { href: "/clientes", label: "Clientes", icon: Building2 },
   ];
 
+/** Icono del enlace; mientras se abre la página, una ruedita del mismo tamaño (sin mover nada). */
+function NavIcon({ icon: Icon, size }: { icon: LucideIcon; size: number }) {
+  const { pending } = useLinkStatus();
+  return pending ? <Spinner size={size} /> : <Icon size={size} aria-hidden />;
+}
+
 /**
  * Navegación principal: barra lateral en escritorio, barra inferior en móvil. Dentro de un cliente, sus
  * secciones; fuera, el inicio y la lista de clientes.
@@ -36,7 +44,7 @@ export function MainNav({ variant, clientId }: { variant: "sidebar" | "bottom"; 
         {items.map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}
             className={`flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 text-[10px] ${isActive(href) ? "font-bold text-ink" : "text-muted"}`}>
-            <span className={`px-2 py-0.5 ${isActive(href) ? "bg-accent text-accent-ink" : ""}`}><Icon size={18} aria-hidden /></span>
+            <span className={`px-2 py-0.5 ${isActive(href) ? "bg-accent text-accent-ink" : ""}`}><NavIcon icon={Icon} size={18} /></span>
             <span className="max-w-full truncate px-0.5">{label}</span>
           </Link>
         ))}
@@ -48,7 +56,7 @@ export function MainNav({ variant, clientId }: { variant: "sidebar" | "bottom"; 
       {items.map(({ href, label, icon: Icon }) => (
         <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined}
           className={`flex items-center gap-2.5 px-3 py-2 text-sm ${isActive(href) ? "bg-accent font-bold text-accent-ink" : "text-white hover:bg-white/10"}`}>
-          <Icon size={17} aria-hidden />
+          <NavIcon icon={Icon} size={17} />
           {label}
         </Link>
       ))}

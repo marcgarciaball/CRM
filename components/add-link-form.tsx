@@ -16,7 +16,7 @@ export function AddLinkForm({ clientId, target, existing = [], idPrefix }: {
   clientId: string; target?: { type: "campaign" | "deliverable" | "task"; id: string }; existing?: Existing[]; idPrefix: string;
 }) {
   const [state, formAction, pending] = useActionState(addLinkAction, null);
-  useSavingSignal(pending);
+  useSavingSignal(pending, state?.error);
   const [mode, setMode] = useState<"new" | "existing">("new");
   const [primary, setPrimary] = useState(false);
   const [approval, setApproval] = useState(false);
@@ -37,7 +37,7 @@ export function AddLinkForm({ clientId, target, existing = [], idPrefix }: {
 
   const submit = (extra: Record<string, string> = {}) => {
     const form = ref.current;
-    if (!form || !form.reportValidity()) return;
+    if (pending || !form || !form.reportValidity()) return;
     const fd = new FormData(form);
     for (const [k, v] of Object.entries(extra)) fd.set(k, v);
     startTransition(() => formAction(fd));

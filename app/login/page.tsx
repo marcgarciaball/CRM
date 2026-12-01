@@ -8,6 +8,7 @@ import { getDriver, isDemo } from "@/lib/db";
 import { ROLE_LABEL } from "@/lib/labels";
 import { one, type SearchParams } from "@/lib/params";
 import type { Profile } from "@/lib/services/core";
+import { SubmitButton } from "@/components/saving";
 
 export const metadata: Metadata = { title: "Entrar" };
 export const dynamic = "force-dynamic";
@@ -37,10 +38,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
                 <li key={p.id}>
                   <form action={demoLoginAction}>
                     <input type="hidden" name="user_id" value={p.id} />
-                    <button type="submit" className="btn btn-secondary w-full !justify-between">
+                    <SubmitButton className="btn btn-secondary w-full !justify-between" pendingLabel="Entrando…">
                       <span>Entrar como {p.display_name}</span>
                       <span className="font-mono text-xs font-medium text-muted uppercase">{ROLE_LABEL[p.role]}</span>
-                    </button>
+                    </SubmitButton>
                   </form>
                 </li>
               ))}
@@ -55,7 +56,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
                 </p>
               )}
               <form action={signInWithGoogleAction}>
-                <button type="submit" className="btn btn-secondary w-full">Entrar con Google</button>
+                <SubmitButton className="btn btn-secondary w-full" pendingLabel="Abriendo Google…">Entrar con Google</SubmitButton>
               </form>
               <div className="my-5 flex items-center gap-3 font-mono text-xs text-muted" aria-hidden="true">
                 <span className="h-px flex-1 bg-line" />o<span className="h-px flex-1 bg-line" />

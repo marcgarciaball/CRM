@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
+import { Spinner } from "@/components/saving";
 
 export type FilterDef = {
   name: string; label: string; options: { id: string; label: string }[];
@@ -49,7 +50,7 @@ export function FilterBar({ filters, search }: { filters: FilterDef[]; search?: 
           Quitar filtros
         </button>
       )}
-      <span role="status" className="pb-2 text-sm text-muted">{pending ? "Cargando…" : ""}</span>
+      <span role="status" className="inline-flex items-center gap-1.5 pb-2 text-sm text-muted">{pending && <><Spinner size={14} /> Cargando…</>}</span>
     </div>
   );
 }

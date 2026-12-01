@@ -4,11 +4,16 @@ Actualizado: 2026-12-01
 
 (Antes «Amapola Workspace». Las notas de historial de más abajo conservan los nombres de su momento.)
 
-## Aviso de «Guardando…» (2026-12-01)
-- Marc: que se vea cuándo algo se está guardando. El botón pulsado muestra una ruedita (mismo tamaño, desactivado) y
-  el de enviar formulario «⟳ Guardando…»; además, abajo de la pantalla sale «Guardando…» mientras cualquier acción
-  escribe en la base de datos (aparece tras 150 ms para no parpadear). `components/saving.tsx`: `useSavingSignal(pending)`
-  en ActionForm, ActionButton, ActionSelect, añadir enlace, edición rápida, ordenar tareas, revisión y enlaces de revisión.
+## Aviso de «Guardando…» en toda la app (2026-12-01)
+- Marc: que en TODO se vea que se está guardando y no se pulse varias veces. Ahora:
+  - Botón pulsado: ruedita en su sitio (mismo tamaño) y desactivado; formularios: «⟳ Guardando…» y no se reenvían con
+    Intro mientras guardan.
+  - Global (`components/saving.tsx`, `SavingIndicator` en el marco de la app y en la página pública de revisión):
+    barra de carga arriba, aviso «⟳ Guardando…» abajo al instante, cursor de espera en toda la página y, al terminar,
+    «✓ Guardado» (1,5 s) o «✕ No se ha podido guardar» (4 s; el detalle sale junto a lo pulsado).
+  - Lo usan ActionForm, ActionButton, ActionSelect, añadir enlace, edición rápida/arrastrar, ordenar tareas, revisión y
+    enlaces de revisión (`useSavingSignal(pending, error)`); cerrar sesión, entrar (demo y Google) usan `SubmitButton`.
+  - Navegación: el icono del menú pasa a ruedita mientras abre la página (`useLinkStatus`); filtros con ruedita.
 - Verificado: `npm run check` (345 pruebas, build). NO verificado en navegador (sandbox).
 
 ## Ideas: rediseño de la lista (2026-12-01)

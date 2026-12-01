@@ -11,6 +11,7 @@ import { load } from "@/lib/load";
 import { listMyClients } from "@/lib/services/clients";
 import { listNotices } from "@/lib/services/inbox";
 import { SavingIndicator } from "@/components/saving";
+import { SubmitButton } from "@/components/saving";
 
 function UserMenu({ name, role }: { name: string; role: "admin" | "member" }) {
   return (
@@ -25,7 +26,7 @@ function UserMenu({ name, role }: { name: string; role: "admin" | "member" }) {
         <Link href="/ayuda" className="block px-3 py-2 hover:bg-subtle">Ayuda</Link>
         {role === "admin" && <Link href="/admin/usuarios" className="block px-3 py-2 hover:bg-subtle">Administración</Link>}
         <form action={logoutAction}>
-          <button type="submit" className="block w-full cursor-pointer px-3 py-2 text-left hover:bg-subtle">Cerrar sesión</button>
+          <SubmitButton className="block w-full cursor-pointer px-3 py-2 text-left hover:bg-subtle" pendingLabel="Cerrando sesión…">Cerrar sesión</SubmitButton>
         </form>
       </div>
     </details>

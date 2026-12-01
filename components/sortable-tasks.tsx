@@ -22,7 +22,7 @@ export function SortableTasks({ items }: { items: SortableItem[] }) {
   const [dragging, setDragging] = useState<string | null>(null);
   const [target, setTarget] = useState<{ id: string; after: boolean } | null>(null);
   const [state, formAction, pending] = useActionState<ActionState, FormData>(moveTaskAction, null);
-  useSavingSignal(pending);
+  useSavingSignal(pending, state?.error);
 
   const byId = new Map(items.map((i) => [i.id, i]));
   const rows = order.map((id) => byId.get(id)).filter((i): i is SortableItem => !!i);

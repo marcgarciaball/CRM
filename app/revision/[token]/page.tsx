@@ -8,6 +8,7 @@ import { asGuest } from "@/lib/db";
 import { formatInstant } from "@/lib/dates";
 import { CREATIVE_FORMAT_LABEL } from "@/lib/labels";
 import { openReview, reviewData, type ReviewAsset, type ReviewComment, type ReviewPiece } from "@/lib/services/review";
+import { SavingIndicator } from "@/components/saving";
 
 // El enlace va en la dirección: que no viaje a otras webs al pulsar un enlace de la inspo.
 export const metadata: Metadata = { title: "Revisión", robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -78,6 +79,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ token: 
         <p className="font-brand text-[22px] leading-none">{APP_NAME}<span aria-hidden className="text-accent">.</span></p>
       </header>
       <main className="mx-auto max-w-6xl px-4 pt-6 pb-16 sm:px-6">{children}</main>
+      <SavingIndicator />
     </div>
   );
   if (!data) {
