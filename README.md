@@ -92,9 +92,14 @@ cree de nuevo.
 4. **Authentication → Emails**: en las plantillas *Invite user* y *Reset password*, usa este enlace
    (cambiando `type` a `invite` o `recovery`):
    `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`
-5. Aplica las migraciones, en orden, desde **SQL Editor** (pega cada archivo de `supabase/migrations/`) o con la
-   CLI: `supabase link --project-ref <ref>` y `supabase db push`. La última crea el bucket privado `creatives`.
-   No ejecutes `lib/db/shim.sql`: es solo para la base embebida de tests y demo.
+5. Aplica las migraciones con el script (después del paso 6, porque usa `DATABASE_URL`):
+   `node --env-file=.env.local scripts/aplicar-migraciones.mjs` dice cuáles faltan y, con `--apply`, las aplica en
+   orden, cada una entera o nada. Se puede repetir sin riesgo. Sirve igual para un proyecto nuevo y para ponerse al
+   día después de cada cambio: **las migraciones no se aplican solas al desplegar en Vercel**. Si una pantalla dice
+   «La base de datos no está al día», es esto. (Alternativa: pegar cada archivo de `supabase/migrations/` en
+   **SQL Editor**.) `20261111000004_content_slides.sql` crea el bucket privado `creatives`. No ejecutes
+   `lib/db/shim.sql`: es solo para la base embebida de tests y demo.
+   Al añadir una migración, añade su comprobación en `supabase/migration-checks.json` (lo exige un test).
 6. Copia `env.example` a `.env.local` y rellena las variables. `SUPABASE_SECRET_KEY` (o la heredada
    `SUPABASE_SERVICE_ROLE_KEY`) y `DATABASE_URL` son privadas: solo en el servidor, nunca en el repositorio.
 

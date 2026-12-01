@@ -1,0 +1,61 @@
+{
+  "_nota": "Una comprobación por migración: una consulta que devuelve ok = true si ya está aplicada. La usan scripts/aplicar-migraciones.mjs y la pantalla de error de la app. Al añadir una migración, añade aquí su comprobación.",
+  "migrations": [
+    [
+      "20261110000001_schema.sql",
+      "select to_regclass('public.tasks') is not null as ok"
+    ],
+    [
+      "20261110000002_logic.sql",
+      "select exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'touch_row') as ok"
+    ],
+    [
+      "20261110000003_rls.sql",
+      "select exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'tasks') as ok"
+    ],
+    [
+      "20261110000004_notifications.sql",
+      "select exists (select 1 from pg_attribute where attrelid = to_regclass('public.profiles') and attname = 'notifications_seen_at' and not attisdropped) as ok"
+    ],
+    [
+      "20261111000001_clients.sql",
+      "select to_regclass('public.client_members') is not null as ok"
+    ],
+    [
+      "20261111000002_client_access.sql",
+      "select exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'can_write_client') as ok"
+    ],
+    [
+      "20261111000003_client_people.sql",
+      "select exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'add_client_member') as ok"
+    ],
+    [
+      "20261111000004_content_slides.sql",
+      "select to_regclass('public.deliverable_assets') is not null as ok"
+    ],
+    [
+      "20261122000001_task_order.sql",
+      "select exists (select 1 from pg_attribute where attrelid = to_regclass('public.tasks') and attname = 'position' and not attisdropped) as ok"
+    ],
+    [
+      "20261122000010_results.sql",
+      "select to_regclass('public.client_metrics_monthly') is not null as ok"
+    ],
+    [
+      "20261122000011_results_meta_import.sql",
+      "select to_regprocedure('public.import_meta_ads(uuid, jsonb)') is not null as ok"
+    ],
+    [
+      "20261124000010_profit.sql",
+      "select to_regclass('public.client_cost_settings') is not null as ok"
+    ],
+    [
+      "20261201000001_client_id_fixed.sql",
+      "select exists (select 1 from pg_trigger where tgname = 'client_products_keep_client') as ok"
+    ],
+    [
+      "20261201000002_task_claim.sql",
+      "select exists (select 1 from pg_trigger where tgname = 'a0_tasks_claim') as ok"
+    ]
+  ]
+}
