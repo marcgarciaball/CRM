@@ -4,6 +4,7 @@ import { startTransition, useActionState, useOptimistic, useState, type DragEven
 import { GripVertical } from "lucide-react";
 import { moveTaskAction } from "@/app/actions/work";
 import type { ActionState } from "@/lib/action";
+import { useSavingSignal } from "@/components/saving";
 
 /** `group`: solo se reordena dentro del mismo grupo (las hechas van siempre al final). */
 export type SortableItem = { id: string; group: string; label: string; node: ReactNode };
@@ -21,6 +22,7 @@ export function SortableTasks({ items }: { items: SortableItem[] }) {
   const [dragging, setDragging] = useState<string | null>(null);
   const [target, setTarget] = useState<{ id: string; after: boolean } | null>(null);
   const [state, formAction, pending] = useActionState<ActionState, FormData>(moveTaskAction, null);
+  useSavingSignal(pending);
 
   const byId = new Map(items.map((i) => [i.id, i]));
   const rows = order.map((id) => byId.get(id)).filter((i): i is SortableItem => !!i);

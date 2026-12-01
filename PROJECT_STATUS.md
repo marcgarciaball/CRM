@@ -4,6 +4,13 @@ Actualizado: 2026-12-01
 
 (Antes «Amapola Workspace». Las notas de historial de más abajo conservan los nombres de su momento.)
 
+## Aviso de «Guardando…» (2026-12-01)
+- Marc: que se vea cuándo algo se está guardando. El botón pulsado muestra una ruedita (mismo tamaño, desactivado) y
+  el de enviar formulario «⟳ Guardando…»; además, abajo de la pantalla sale «Guardando…» mientras cualquier acción
+  escribe en la base de datos (aparece tras 150 ms para no parpadear). `components/saving.tsx`: `useSavingSignal(pending)`
+  en ActionForm, ActionButton, ActionSelect, añadir enlace, edición rápida, ordenar tareas, revisión y enlaces de revisión.
+- Verificado: `npm run check` (345 pruebas, build). NO verificado en navegador (sandbox).
+
 ## Ideas: rediseño de la lista (2026-12-01)
 - Marc: con 43 ideas la lista era inusable (todo el texto, botones grandes, sin prioridad ni urgencia). Ahora es una
   **tabla ordenable por columnas** (Prioridad, Idea, Tema, Para cuándo, Esfuerzo y Estado si hay cerradas; por defecto

@@ -11,6 +11,7 @@ import { CHANNELS, CHANNEL_LABEL, TASK_STATUSES, TASK_STATUS_LABEL, type TaskSta
 import { QUICK_CREATE_PARAM, quickCreatePath } from "@/lib/paths";
 import { ActionForm } from "./action-form";
 import { TASK_TONE, TONE_CLASS } from "./ui";
+import { useSavingSignal } from "@/components/saving";
 
 type Action = (prev: ActionState, fd: FormData) => Promise<ActionState>;
 type Option = { id: string; label: string };
@@ -18,6 +19,7 @@ const QUICK = { task: quickTaskAction, deliverable: quickDeliverableAction } as 
 
 function useQuick(kind: keyof typeof QUICK) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(QUICK[kind] as Action, null);
+  useSavingSignal(pending);
   const send = (id: string, field: string, value: string) => {
     const fd = new FormData();
     fd.set("id", id);

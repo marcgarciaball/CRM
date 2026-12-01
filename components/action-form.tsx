@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState, startTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { ActionState } from "@/lib/action";
+import { Spinner, useSavingSignal } from "@/components/saving";
 
 type Action = (prev: ActionState, fd: FormData) => Promise<ActionState>;
 
@@ -17,6 +18,7 @@ export function ActionForm({
   resetOnSuccess?: boolean; warnUnsaved?: boolean; version?: number; secondary?: ReactNode; submitClassName?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, null);
+  useSavingSignal(pending);
   const [dirty, setDirty] = useState(false);
   // Versión del registro con la que se cargaron los campos (concurrencia optimista).
   const [base, setBase] = useState(version);
@@ -95,7 +97,7 @@ export function ActionForm({
       ) : null}
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button type="submit" className={submitClassName ?? "btn btn-primary"} disabled={pending} aria-busy={pending}>
-          {pending ? pendingLabel : submitLabel}
+          {pending ? <span className="inline-flex items-center gap-1.5"><Spinner /> {pendingLabel}</span> : submitLabel}
         </button>
         {secondary}
         <span role="status" className="text-sm text-muted">
@@ -113,6 +115,7 @@ export function ActionButton({
   action: Action; fields: Record<string, string>; confirm?: string; children: ReactNode; className?: string; title?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, null);
+  useSavingSignal(pending);
   const run = () => {
     if (confirm && !window.confirm(confirm)) return;
     const fd = new FormData();
@@ -121,8 +124,9 @@ export function ActionButton({
   };
   return (
     <>
-      <button type="button" className={className} disabled={pending} aria-busy={pending} onClick={run} title={title}>
-        {children}
+      {/* Mientras guarda: ruedita en el centro, mismo tamaño de botón. */}
+      <button type="button" className={`${className} relative`} disabled={pending} aria-busy={pending} onClick={run} title={title}>
+        {pending ? <><span className="invisible">{children}</span><span className="absolute inset-0 flex items-center justify-center"><Spinner /></span></> : children}
       </button>
       {state?.error && <span role="alert" className="block w-full text-xs text-st-danger-fg">{state.error}</span>}
       {!pending && state?.ok && state.notice && <span role="status" className="block w-full text-xs text-muted">{state.notice}</span>}
@@ -137,6 +141,7 @@ export function ActionSelect({
   action: Action; fields: Record<string, string>; name: string; value: string; options: { id: string; label: string }[]; label: string;
 }) {
   const [state, formAction, pending] = useActionState(action, null);
+  useSavingSignal(pending);
   return (
     <span className="inline-flex flex-col">
       <select aria-label={label} className="field !min-h-8 !w-auto !py-1 !text-xs" value={value} disabled={pending} aria-busy={pending}

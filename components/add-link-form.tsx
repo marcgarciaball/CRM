@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { addLinkAction } from "@/app/actions/materials";
 import { CATEGORIES, CATEGORY_LABEL } from "@/lib/labels";
+import { useSavingSignal } from "@/components/saving";
 
 type Existing = { id: string; title: string; url: string };
 
@@ -15,6 +16,7 @@ export function AddLinkForm({ clientId, target, existing = [], idPrefix }: {
   clientId: string; target?: { type: "campaign" | "deliverable" | "task"; id: string }; existing?: Existing[]; idPrefix: string;
 }) {
   const [state, formAction, pending] = useActionState(addLinkAction, null);
+  useSavingSignal(pending);
   const [mode, setMode] = useState<"new" | "existing">("new");
   const [primary, setPrimary] = useState(false);
   const [approval, setApproval] = useState(false);

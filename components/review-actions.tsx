@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import { reviewDecideAction } from "@/app/actions/review";
+import { useSavingSignal } from "@/components/saving";
 
 const NAME_KEY = "review-name";
 
@@ -13,6 +14,7 @@ export function ReviewActions({ token, deliverable, revision, canDecide, default
   token: string; deliverable: string; revision: number; canDecide: boolean; defaultName: string;
 }) {
   const [state, action, pending] = useActionState(reviewDecideAction, null);
+  useSavingSignal(pending);
   const nameRef = useRef<HTMLInputElement>(null);
   const commentRef = useRef<HTMLTextAreaElement>(null);
   // El nombre guardado en este navegador manda sobre el del enlace.

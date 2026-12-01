@@ -10,6 +10,7 @@ import { ROLE_LABEL } from "@/lib/labels";
 import { load } from "@/lib/load";
 import { listMyClients } from "@/lib/services/clients";
 import { listNotices } from "@/lib/services/inbox";
+import { SavingIndicator } from "@/components/saving";
 
 function UserMenu({ name, role }: { name: string; role: "admin" | "member" }) {
   return (
@@ -78,6 +79,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       )}
       <main id="contenido" className="mx-auto max-w-6xl px-4 pt-5 pb-24 sm:px-6 md:pb-10">{children}</main>
       <AppNav variant="bottom" />
+      <SavingIndicator />
     </div>
   );
 }
