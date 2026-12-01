@@ -1,7 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC = ["/login", "/auth/confirm", "/sin-acceso"];
+// `/revision/<enlace>`: la autoriza el propio enlace (base de datos), no una sesión.
+// `/api/cron`: la autoriza CRON_SECRET.
+const PUBLIC = ["/login", "/auth/confirm", "/sin-acceso", "/revision", "/api/cron"];
 
 /**
  * Comprobación optimista de sesión y refresco de cookies de Supabase.

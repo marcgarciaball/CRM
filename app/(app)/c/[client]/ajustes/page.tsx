@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import {
   addMemberAction, archiveClientAction, removeMemberAction, resendInvitationAction, setMemberRoleAction, updateClientAction,
 } from "@/app/actions/clients";
+import { revokeReviewLinkAction } from "@/app/actions/review";
 import { ActionButton, ActionForm, ActionSelect } from "@/components/action-form";
+import { ReviewLinkCreator } from "@/components/review-link-creator";
 import { Badge, Field, PageHeader, Section, SelectField, options } from "@/components/ui";
+import { formatInstant } from "@/lib/dates";
 import { CLIENT_ROLE_LABEL } from "@/lib/labels";
 import { loadClient } from "@/lib/load";
 import { listClientPeople, type ClientPerson } from "@/lib/services/clients";
+import { listReviewLinks, REVIEW_LINK_DAYS } from "@/lib/services/review";
 
 export const metadata: Metadata = { title: "Ajustes del cliente" };
 const ROLE_OPTIONS = options(CLIENT_ROLE_LABEL, ["member", "owner"]);
@@ -16,8 +20,10 @@ const ROLE_OPTIONS = options(CLIENT_ROLE_LABEL, ["member", "owner"]);
  * (sin emails) y puede salir. En un cliente archivado todo es de solo lectura, salvo restaurarlo (la propiedad).
  */
 export default async function ClientSettingsPage({ params }: { params: Promise<{ client: string }> }) {
-  const { client, user, people } = await loadClient((await params).client, async (q, _user, client) => ({
+  const { client, user, people, links } = await loadClient((await params).client, async (q, _user, client) => ({
     people: await listClientPeople(q, client.id),
+    // Solo la Propiedad los ve (RLS); al resto le llega una lista vacía.
+    links: client.my_role === "owner" ? await listReviewLinks(q, client.id) : [],
   }));
   const owner = client.my_role === "owner";
   const archived = !!client.archived_at;
@@ -126,6 +132,35 @@ export default async function ClientSettingsPage({ params }: { params: Promise<{
             </div>
             <p className="mt-2 text-xs text-muted">Si ya tiene cuenta, tendrá acceso al momento. Si no, recibirá un email para elegir su contraseña.</p>
           </ActionForm>
+        </Section>
+      )}
+
+      {manage && (
+        <Section title="Enlace de revisión para el cliente" count={links.length}>
+          <p className="font-read mb-3 text-sm">
+            Quien tenga el enlace, sin cuenta, ve las piezas en revisión de {client.name} y puede <strong>validarlas</strong>, pedir
+            cambios o comentar; todo queda a su nombre. Caduca a los {REVIEW_LINK_DAYS} días y lo puedes revocar cuando quieras.
+            Mándalo solo a quien deba validar: cualquiera que lo reciba podrá hacerlo.
+          </p>
+          <ReviewLinkCreator clientId={client.id} />
+          {links.length > 0 && (
+            <ul className="mt-4 border-y border-ink">
+              {links.map((l) => (
+                <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line py-2 text-sm last:border-b-0">
+                  <span className="font-semibold">{l.label}</span>
+                  <span className="text-xs text-muted">
+                    Caduca <span className="font-mono">{formatInstant(l.expires_at)}</span>
+                    {" · "}{l.last_used_at ? <>Último uso <span className="font-mono">{formatInstant(l.last_used_at)}</span></> : "Sin abrir todavía"}
+                  </span>
+                  <span className="ml-auto">
+                    <ActionButton action={revokeReviewLinkAction} fields={{ ...ids, id: l.id }} confirm={`¿Revocar el enlace de «${l.label}»? Dejará de funcionar al momento.`} className="btn btn-ghost btn-sm">
+                      Revocar
+                    </ActionButton>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </Section>
       )}
 

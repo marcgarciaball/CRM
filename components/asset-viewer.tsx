@@ -3,13 +3,13 @@
 import { useState } from "react";
 
 export type ViewerItem = { id: string; kind: "image" | "video"; name: string };
-const src = (id: string) => `/media/${id}`;
 
 /**
  * Creatividad final: una imagen, un vídeo que se reproduce aquí mismo, o un carrusel
  * que se recorre en el orden en que se publicará.
  */
-export function AssetViewer({ items, label }: { items: ViewerItem[]; label: string }) {
+export function AssetViewer({ items, label, base = "/media" }: { items: ViewerItem[]; label: string; /** Ruta que sirve los archivos (la del enlace de revisión, fuera de la app). */ base?: string }) {
+  const src = (id: string) => `${base}/${id}`;
   const [index, setIndex] = useState(0);
   if (items.length === 0) return null;
   const i = Math.min(index, items.length - 1);
