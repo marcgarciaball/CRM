@@ -68,7 +68,8 @@ export function rankProducts(i: { products: Product[]; settings: CostSettings; p
     if (r.cost.status !== "ok") r.tag = "incompleto";
     else if ((r.cost.full ?? r.cost.contribution ?? 0) < 0) r.tag = "revisar_precio";
     else if (r.units > 0 && (margin(r) ?? 0) >= mMargin && (r.real_contribution ?? 0) >= mReal) r.tag = "potenciar";
-    else if (r.units > 0 && (margin(r) ?? 0) >= mMargin && r.units < mUnits) r.tag = "poco_volumen";
+    // Buen margen y pocas ventas (o ninguna): vale la pena darle visibilidad. Sin ventas en el periodo no hay medianas.
+    else if (sold.length > 0 && (margin(r) ?? 0) >= mMargin && r.units < mUnits) r.tag = "poco_volumen";
   }
   rows.sort((a, b) => (b.real_contribution ?? -Infinity) - (a.real_contribution ?? -Infinity) || a.product.position - b.product.position);
   return {
@@ -113,6 +114,8 @@ export type MonthResult = {
   month: YearMonth; sales: number | null; expenses: number | null; result: number | null; comment: string;
   /** Ventas de un mes a medias: no se comparan con los gastos del mes entero. */
   partial: boolean;
+  /** Hay una fila guardada para el mes (aunque sea solo un comentario, sin importe): se puede borrar. */
+  saved: boolean;
 };
 
 /** Ventas con IVA (Resultados) frente a gastos con IVA, mes a mes. */
@@ -127,6 +130,6 @@ export function monthlyResults(i: {
     const e = exp.get(month);
     const expenses = e?.amount ?? null;
     const isPartial = partial.has(month);
-    return { month, sales: s, expenses, result: s !== null && expenses !== null && !isPartial ? s - expenses : null, comment: e?.comment ?? "", partial: isPartial };
+    return { month, sales: s, expenses, result: s !== null && expenses !== null && !isPartial ? s - expenses : null, comment: e?.comment ?? "", partial: isPartial, saved: e !== undefined };
   });
 }

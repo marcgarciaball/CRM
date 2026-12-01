@@ -60,9 +60,16 @@ export function FixedCosts({ clientId, isOwner, lines, totals, readOnly }: {
   if (!isOwner) {
     return <>{summary}<p className="text-xs text-muted">El detalle de cada línea (salarios incluidos) solo lo ve la Propiedad.</p></>;
   }
+  // Una línea sin importe no suma nada: que se vea, para no tomar el total por completo.
+  const blank = lines.filter((c) => c.monthly_amount === null);
   return (
     <>
       {summary}
+      {blank.length > 0 && (
+        <p role="note" className="mb-3 bg-st-warn-bg px-2 py-1 text-xs text-st-warn-fg">
+          {blank.length === 1 ? "Una línea no tiene importe" : `${blank.length} líneas no tienen importe`} y no cuenta{blank.length === 1 ? "" : "n"} en el total: {blank.map((c) => c.concept).join(", ")}.
+        </p>
+      )}
       <ul className="divide-y divide-line border-y border-line">
         {lines.map((c) => (
           <li key={c.id} className="py-2">

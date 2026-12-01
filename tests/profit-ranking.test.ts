@@ -86,6 +86,14 @@ describe("rankProducts", () => {
     expect(r2.rows[0]).toMatchObject({ units: 0, net_sales: 0, real_contribution: 0, tag: null });
     expect(r2.matched_share).toBeNull();
   });
+
+  it("un producto sin ventas con buen margen sale como poco volumen; con mal margen, sin etiqueta", () => {
+    const unsold = product({ id: "unsold", variant_match: "z", support_cost: 1 }); // margen 9 €, 0 uds
+    const poor = product({ id: "poor", variant_match: "y", support_cost: 7 });     // margen 3 €, 0 uds
+    const r3 = rankProducts({ products: [...products, unsold, poor], settings, pm, sales, months: ["2026-03"] });
+    expect(r3.rows.find((x) => x.product.id === "unsold")!.tag).toBe("poco_volumen");
+    expect(r3.rows.find((x) => x.product.id === "poor")!.tag).toBeNull();
+  });
 });
 
 describe("breakEven", () => {
@@ -109,13 +117,15 @@ describe("monthlyResults", () => {
   it("ventas − gastos solo si hay las dos cifras", () => {
     const r = monthlyResults({
       months: ["2025-11", "2026-04", "2026-05"], monthly,
-      expenses: [{ month: "2025-11", amount: 6500, comment: "" }, { month: "2026-04", amount: 18610, comment: "abrimos oficinas" }],
+      expenses: [{ month: "2025-11", amount: 6500, comment: "" }, { month: "2026-04", amount: 18610, comment: "abrimos oficinas" },
+        { month: "2026-05", amount: null, comment: "solo comentario" }],
     });
     expect(r).toEqual([
-      { month: "2025-11", sales: null, expenses: 6500, result: null, comment: "", partial: false },
-      { month: "2026-04", sales: 14000, expenses: 18610, result: -4610, comment: "abrimos oficinas", partial: false },
-      { month: "2026-05", sales: null, expenses: null, result: null, comment: "", partial: false },
+      { month: "2025-11", sales: null, expenses: 6500, result: null, comment: "", partial: false, saved: true },
+      { month: "2026-04", sales: 14000, expenses: 18610, result: -4610, comment: "abrimos oficinas", partial: false, saved: true },
+      { month: "2026-05", sales: null, expenses: null, result: null, comment: "solo comentario", partial: false, saved: true },
     ]);
+    expect(monthlyResults({ months: ["2026-06"], monthly, expenses: [] })[0].saved).toBe(false);
   });
 });
 

@@ -41,7 +41,7 @@ export function Expenses({ clientId, rows, canEdit }: { clientId: string; rows: 
                 <td className="border-b border-line px-2 py-1.5 text-sm">{r.comment}</td>
                 {canEdit && (
                   <td className="border-b border-line px-2 py-1.5">
-                    {r.expenses !== null && (
+                    {r.saved && (
                       <ActionButton action={deleteExpenseAction} fields={{ client_id: clientId, month: r.month }} confirm={`¿Borrar los gastos de ${monthLong(r.month)}?`} className="btn btn-ghost btn-sm" title="Borrar">
                         <Trash2 size={14} aria-label="Borrar" />
                       </ActionButton>
