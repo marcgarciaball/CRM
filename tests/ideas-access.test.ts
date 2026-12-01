@@ -65,5 +65,9 @@ describe("ideas", () => {
   it("el mes es día 1 y el estado es válido", async () => {
     await expect(as(t.maite, (q) => q("insert into ideas (client_id, title, target_month) values ($1, 'x', '2027-02-15')", [c.a]))).rejects.toThrow();
     await expect(as(t.maite, (q) => q("insert into ideas (client_id, title, status) values ($1, 'x', 'x')", [c.a]))).rejects.toThrow();
+    await expect(as(t.maite, (q) => q("insert into ideas (client_id, title, priority) values ($1, 'x', 'urgent')", [c.a]))).rejects.toThrow();
+    await expect(as(t.maite, (q) => q("insert into ideas (client_id, title, effort) values ($1, 'x', 'x')", [c.a]))).rejects.toThrow();
+    const [row] = await as(t.maite, (q) => q<{ priority: string; effort: string | null }>("insert into ideas (client_id, title) values ($1, 'x') returning priority, effort", [c.a]));
+    expect(row).toEqual({ priority: "medium", effort: null });
   });
 });

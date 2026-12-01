@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Driver } from "@/lib/db/types";
 import { ConflictError } from "@/lib/errors";
-import { createIdea, getIdea, isPastMonth, listIdeas, setIdeaStatus, updateIdea, type IdeaInput } from "@/lib/services/ideas";
+import { createIdea, getIdea, groupIdeas, isPastMonth, listIdeas, listThemes, setIdeaPriority, setIdeaStatus, updateIdea, type Idea, type IdeaInput } from "@/lib/services/ideas";
 import { as, setupDb, type Clients, type Team } from "./helpers";
 
 let driver: Driver;
@@ -11,7 +11,8 @@ beforeAll(async () => ({ driver, team: t, c } = await setupDb()));
 afterAll(() => driver.close());
 beforeEach(() => driver.transaction((q) => q("delete from ideas")));
 
-const input = (title: string, target_month: string | null = null, body = ""): IdeaInput => ({ title, body, target_month, target_label: "" });
+const input = (title: string, target_month: string | null = null, body = "", extra: Partial<IdeaInput> = {}): IdeaInput =>
+  ({ title, body, target_month, target_label: "", priority: "medium", effort: null, ...extra });
 const add = (i: IdeaInput) => as(t.sara, (q) => createIdea(q, c.a, i));
 const titles = (f: Parameters<typeof listIdeas>[1]) => as(t.sara, (q) => listIdeas(q, f)).then((r) => r.map((i) => i.title));
 
@@ -49,9 +50,9 @@ describe("lista de ideas", () => {
 describe("editar", () => {
   it("guarda los cambios", async () => {
     const id = await add(input("Antes"));
-    await as(t.sara, (q) => updateIdea(q, id, 1, { title: "Después", body: "texto", target_month: "2027-02-01", target_label: "San Valentín" }));
+    await as(t.sara, (q) => updateIdea(q, id, 1, { title: "Después", body: "texto", target_month: "2027-02-01", target_label: "San Valentín", priority: "high", effort: "low" }));
     const idea = await as(t.sara, (q) => getIdea(q, id));
-    expect(idea).toMatchObject({ title: "Después", body: "texto", target_month: "2027-02-01", target_label: "San Valentín", version: 2, created_by_name: "Sara" });
+    expect(idea).toMatchObject({ title: "Después", body: "texto", target_month: "2027-02-01", target_label: "San Valentín", priority: "high", effort: "low", version: 2, created_by_name: "Sara" });
   });
 
   it("conflicto de versión", async () => {
@@ -78,5 +79,43 @@ describe("mes del formulario", () => {
     expect(optMonth(fd("2027-02"), "month")).toBe("2027-02-01");
     expect(() => optMonth(fd("2026-13"), "month")).toThrow("El mes no es válido.");
     expect(() => optMonth(fd("febrero"), "month")).toThrow("El mes no es válido.");
+  });
+});
+
+describe("prioridad, tema y grupos", () => {
+  it("filtra por prioridad y tema, y lista los temas usados", async () => {
+    await add(input("A", null, "", { priority: "high", target_label: "Navidad" }));
+    await add(input("B", null, "", { target_label: "Reyes" }));
+    await add(input("C"));
+    expect(await titles({ client: c.a, priority: "high" })).toEqual(["A"]);
+    expect(await titles({ client: c.a, theme: "Reyes" })).toEqual(["B"]);
+    expect(await titles({ client: c.a, theme: "No existe" })).toEqual([]);
+    expect(await as(t.sara, (q) => listThemes(q, c.a))).toEqual(["Navidad", "Reyes"]);
+  });
+
+  it("cambia la prioridad", async () => {
+    const id = await add(input("A"));
+    await as(t.sara, (q) => setIdeaPriority(q, id, "low"));
+    expect((await as(t.sara, (q) => getIdea(q, id)))?.priority).toBe("low");
+  });
+
+  const idea = (title: string, target_month: string | null, priority: Idea["priority"] = "medium", created = "2026-12-01T10:00:00Z"): Idea => ({
+    id: title, client_id: "c", title, body: "", target_month, target_label: "", status: "open", priority, effort: null, version: 1,
+    created_by: null, created_by_name: null, created_at: new Date(created), updated_at: new Date(created),
+  });
+  const shape = (today: string, ideas: Idea[]) => groupIdeas(ideas, today).map((g) => [g.key, g.ideas.map((i) => i.title)]);
+
+  it("agrupa por urgencia del mes, alta prioridad primero", () => {
+    expect(shape("2026-12-15", [
+      idea("sin", null), idea("vieja", "2026-10-01"), idea("dic-media", "2026-12-01"), idea("dic-alta", "2026-12-01", "high"),
+      idea("ene", "2027-01-01"), idea("mar", "2027-03-01"), idea("feb-alta", "2027-02-01", "high"),
+    ])).toEqual([
+      ["late", ["vieja"]], ["now", ["dic-alta", "dic-media"]], ["next", ["ene"]], ["later", ["feb-alta", "mar"]], ["none", ["sin"]],
+    ]);
+  });
+
+  it("dentro de «más adelante», prioridad antes que mes; sin grupos vacíos", () => {
+    expect(shape("2026-12-15", [idea("mar-alta", "2027-03-01", "high"), idea("feb-baja", "2027-02-01", "low"), idea("feb-media", "2027-02-01")]))
+      .toEqual([["later", ["mar-alta", "feb-media", "feb-baja"]]]);
   });
 });

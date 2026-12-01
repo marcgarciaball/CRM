@@ -78,6 +78,12 @@ export const CAMPAIGN_STATUS_LABEL: Record<CampaignStatus, string> = {
 export const IDEA_STATUSES = ["open", "used", "discarded"] as const;
 export type IdeaStatus = (typeof IDEA_STATUSES)[number];
 export const IDEA_STATUS_LABEL: Record<IdeaStatus, string> = { open: "Pendiente", used: "Usada", discarded: "Descartada" };
+export const IDEA_PRIORITIES = ["high", "medium", "low"] as const;
+export type IdeaPriority = (typeof IDEA_PRIORITIES)[number];
+export const IDEA_PRIORITY_LABEL: Record<IdeaPriority, string> = { high: "Alta", medium: "Media", low: "Baja" };
+export const IDEA_EFFORTS = ["low", "medium", "high"] as const;
+export type IdeaEffort = (typeof IDEA_EFFORTS)[number];
+export const IDEA_EFFORT_LABEL: Record<IdeaEffort, string> = { low: "Bajo", medium: "Medio", high: "Alto" };
 
 export const ROLE_LABEL = { admin: "Administración de plataforma", member: "Persona" } as const;
 export const CLIENT_ROLE_LABEL = { owner: "Propiedad", member: "Miembro" } as const;

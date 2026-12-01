@@ -68,6 +68,10 @@
     [
       "20261201000020_ideas.sql",
       "select to_regclass('public.ideas') is not null as ok"
+    ],
+    [
+      "20261201000030_ideas_priority.sql",
+      "select exists (select 1 from pg_attribute where attrelid = to_regclass('public.ideas') and attname = 'priority' and not attisdropped) as ok"
     ]
   ]
 }
