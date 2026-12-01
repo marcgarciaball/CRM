@@ -69,7 +69,10 @@ export function DeliverableFields({ clientId, d, opts, defaults }: {
   );
 }
 
-/** Campos de una tarea. La campaña se hereda del entregable cuando la tarea cuelga de uno. */
+/**
+ * Campos de una tarea. La campaña se hereda del entregable cuando la tarea cuelga de uno. Ids `task-…`: la tarea puede
+ * abrirse en ventana encima de un entregable, y sus campos no deben chocar con los de este.
+ */
 export function TaskFields({ clientId, t, opts, deliverables, defaults }: {
   clientId: string; t?: Task; opts: FormOptions; deliverables: { id: string; title: string }[];
   defaults?: { campaign_id?: string; deliverable_id?: string; assignee_id?: string; due_date?: string };
@@ -78,26 +81,26 @@ export function TaskFields({ clientId, t, opts, deliverables, defaults }: {
     <div className="grid gap-3 sm:grid-cols-2">
       <ClientField clientId={clientId} />
       <div className="sm:col-span-2">
-        <Field label="Título" htmlFor="f-title">
-          <input id="f-title" name="title" required maxLength={200} defaultValue={t?.title} className="field" placeholder="Ej.: Redactar el copy" />
+        <Field label="Título" htmlFor="task-title">
+          <input id="task-title" name="title" required maxLength={200} defaultValue={t?.title} className="field" placeholder="Ej.: Redactar el copy" />
         </Field>
       </div>
-      <SelectField label="Asignada a" name="assignee_id" options={peopleOptions(opts.people, t && { id: t.assignee_id, name: t.assignee_name })} value={t ? t.assignee_id : defaults?.assignee_id} empty="Sin asignar" />
-      <Field label="Fecha límite" htmlFor="f-due" hint="Es la fecha de la tarea, no la de publicación.">
-        <input id="f-due" name="due_date" type="date" defaultValue={t ? t.due_date ?? "" : defaults?.due_date ?? ""} className="field" />
+      <SelectField id="task-assignee_id" label="Asignada a" name="assignee_id" options={peopleOptions(opts.people, t && { id: t.assignee_id, name: t.assignee_name })} value={t ? t.assignee_id : defaults?.assignee_id} empty="Sin asignar" />
+      <Field label="Fecha límite" htmlFor="task-due" hint="Es la fecha de la tarea, no la de publicación.">
+        <input id="task-due" name="due_date" type="date" defaultValue={t ? t.due_date ?? "" : defaults?.due_date ?? ""} className="field" />
       </Field>
-      <SelectField label="Prioridad" name="priority" options={options(PRIORITY_LABEL, PRIORITIES)} value={t?.priority ?? "medium"} />
-      {t && <SelectField label="Estado" name="status" options={options(TASK_STATUS_LABEL)} value={t.status} />}
-      <SelectField label="Entregable" name="deliverable_id" options={deliverables.map((d) => ({ id: d.id, label: d.title }))}
+      <SelectField id="task-priority" label="Prioridad" name="priority" options={options(PRIORITY_LABEL, PRIORITIES)} value={t?.priority ?? "medium"} />
+      {t && <SelectField id="task-status" label="Estado" name="status" options={options(TASK_STATUS_LABEL)} value={t.status} />}
+      <SelectField id="task-deliverable_id" label="Entregable" name="deliverable_id" options={deliverables.map((d) => ({ id: d.id, label: d.title }))}
         value={t ? t.deliverable_id : defaults?.deliverable_id} empty="Ninguno" />
       <div>
-        <SelectField label="Campaña" name="campaign_id" options={campaignOptions(opts.campaigns)} value={t ? t.campaign_id : defaults?.campaign_id} empty="Sin campaña" />
+        <SelectField id="task-campaign_id" label="Campaña" name="campaign_id" options={campaignOptions(opts.campaigns)} value={t ? t.campaign_id : defaults?.campaign_id} empty="Sin campaña" />
         <p className="mt-1 text-xs text-muted">Si eliges un entregable, la tarea usa la campaña de ese entregable.</p>
       </div>
       {t && (
         <div className="sm:col-span-2">
-          <Field label="Descripción" htmlFor="f-description">
-            <textarea id="f-description" name="description" rows={4} maxLength={10000} defaultValue={t.description} className="field" />
+          <Field label="Descripción" htmlFor="task-description">
+            <textarea id="task-description" name="description" rows={4} maxLength={10000} defaultValue={t.description} className="field" />
           </Field>
         </div>
       )}

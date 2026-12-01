@@ -10,10 +10,10 @@ import { deliverableOptions } from "@/lib/services/deliverables";
 
 /**
  * Marco de un cliente: su nombre, sus ajustes, el botón «Crear» con sus opciones (se abre solo con `quickCreatePath`) y,
- * si está archivado, el aviso de solo lectura.
+ * si está archivado, el aviso de solo lectura. `modal`: la tarea abierta en ventana desde una lista (`@modal`).
  * Queda fuera de `loading.tsx` a propósito: si el cliente no existe o no es de la persona, responde 404 antes de empezar a enviar la página.
  */
-export default async function ClientLayout({ children, params }: { children: React.ReactNode; params: Promise<{ client: string }> }) {
+export default async function ClientLayout({ children, modal, params }: { children: React.ReactNode; modal: React.ReactNode; params: Promise<{ client: string }> }) {
   const { client: clientParam } = await params;
   const { client, options } = await loadClient(clientParam, async (q, user, client) => ({
     options: client.archived_at ? null : {
@@ -38,6 +38,7 @@ export default async function ClientLayout({ children, params }: { children: Rea
         <p role="note" className="mb-4 border border-ink bg-st-warn-bg px-3 py-2 text-sm font-semibold text-st-warn-fg">Cliente archivado: solo lectura</p>
       )}
       {children}
+      {modal}
     </>
   );
 }

@@ -66,10 +66,15 @@ test("Maite crea la campaña, la newsletter y reparte las tareas", async ({ page
 
   for (const [task, person] of [["E2E Copy", "Sara"], ["E2E Diseño", "Ainhoa"]]) {
     await page.goto(deliverableUrl);
+    // «+ Tarea» y la tarea creada se abren en ventana, encima del entregable; al recargar, la página completa.
     await page.getByRole("link", { name: "+ Tarea" }).click();
-    await page.getByLabel("Título").fill(`${task} ${stamp}`);
-    await page.getByLabel("Asignada a").selectOption({ label: person });
-    await page.getByRole("button", { name: "Crear tarea" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Título").fill(`${task} ${stamp}`);
+    await dialog.getByLabel("Asignada a").selectOption({ label: person });
+    await dialog.getByRole("button", { name: "Crear tarea" }).click();
+    await expect(dialog.getByRole("heading", { level: 2 })).toHaveText(`${task} ${stamp}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await page.reload();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${task} ${stamp}`);
     // La tarea muestra los enlaces heredados del entregable y de la campaña.
     await expect(page.locator("#materiales")).toContainText(`Del entregable «${title}»`);
@@ -128,6 +133,31 @@ test("Ainhoa añade el diseño final; Maite aprueba; Elisa programa y publica", 
   await expect(status(page)).toContainText("Publicado");
   await expect(page.getByText("Publicaciones registradas")).toBeVisible();
   await expect(page.locator("#comentarios")).toContainText("Listo para revisar (E2E)");
+});
+
+test("las tareas se abren en ventana desde la lista y se cierran volviendo a ella", async ({ page }) => {
+  const task = `E2E Copy ${stamp}`;
+  await loginAs(page, "Maite");
+  await page.goto(`${base}/trabajo`);
+  await page.getByRole("link", { name: task, exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: task });
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/\/trabajo\/tareas\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Trabajo"); // la lista sigue debajo
+  // Se cambia desde la ventana y se ve en la lista al cerrarla.
+  const statusSelect = dialog.locator('select[aria-label="Estado"]');
+  await statusSelect.selectOption({ label: "En curso" });
+  await expect(statusSelect).toHaveValue("in_progress");
+  await expect(statusSelect).toBeEnabled(); // guardado
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(new RegExp(`${base}/trabajo$`));
+  await expect(page.getByLabel(`Estado de «${task}»`)).toHaveValue("in_progress");
+  // Atrás y adelante: la ventana vuelve.
+  await page.goForward();
+  await expect(page.getByRole("dialog", { name: task })).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Cerrar" }).click();
+  await expect(page).toHaveURL(new RegExp(`${base}/trabajo$`));
 });
 
 test("calendario: lista mensual con enlaces, campaña en dos meses y filtros", async ({ page }) => {
