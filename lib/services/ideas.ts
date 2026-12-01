@@ -1,4 +1,4 @@
-import type { LocalDate } from "../dates";
+import { addMonths, type LocalDate } from "../dates";
 import type { Q } from "../db/types";
 import { AppError } from "../errors";
 import type { IdeaEffort, IdeaPriority, IdeaStatus } from "../labels";
@@ -89,19 +89,13 @@ export type IdeaGroup = { key: IdeaGroupKey; ideas: Idea[] };
 const GROUP_ORDER: IdeaGroupKey[] = ["late", "now", "next", "later", "none"];
 const PRIORITY_RANK: Record<IdeaPriority, number> = { high: 0, medium: 1, low: 2 };
 
-/** Mes siguiente a `YYYY-MM`. */
-const nextMonth = (ym: string): string => {
-  const [y, m] = ym.split("-").map(Number);
-  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
-};
-
 /**
  * Grupos por urgencia del mes respecto a hoy: atrasadas, este mes, el próximo, más adelante y sin fecha (sin grupos
  * vacíos). Dentro de cada grupo, prioridad alta primero; después el mes más cercano y la idea más reciente.
  */
 export function groupIdeas(ideas: Idea[], today: LocalDate): IdeaGroup[] {
   const now = today.slice(0, 7);
-  const next = nextMonth(now);
+  const next = addMonths(now, 1);
   const keyOf = (i: Idea): IdeaGroupKey => {
     if (!i.target_month) return "none";
     const ym = i.target_month.slice(0, 7);
