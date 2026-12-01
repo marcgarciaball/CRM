@@ -1,6 +1,6 @@
 import "server-only";
 import type { Driver, Q } from "./types";
-import { runAsUser } from "./user";
+import { runAsGuest, runAsUser } from "./user";
 
 export type { Q } from "./types";
 
@@ -36,4 +36,9 @@ export function setDriver(driver: Driver | null) {
 /** Transacción con la identidad de la persona: RLS y triggers aplican siempre. */
 export async function withUser<T>(userId: string, fn: (q: Q) => Promise<T>): Promise<T> {
   return runAsUser(await getDriver(), userId, fn);
+}
+
+/** Transacción sin sesión: la página pública del enlace de revisión. */
+export async function asGuest<T>(fn: (q: Q) => Promise<T>): Promise<T> {
+  return runAsGuest(await getDriver(), fn);
 }

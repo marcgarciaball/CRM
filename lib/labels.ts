@@ -80,9 +80,12 @@ export const CLIENT_ROLE_LABEL = { owner: "Propiedad", member: "Miembro" } as co
 
 /** Persona que ya no comparte ningún cliente con quien mira: su perfil no es visible y su nombre llega vacío. */
 export const FORMER_MEMBER = "Antiguo miembro";
-/** Nombre de quien figura en un registro: «Antiguo miembro» si hay persona pero no nombre; `none` si no hay nadie. */
+/**
+ * Nombre de quien figura en un registro: «Antiguo miembro» si hay persona pero no nombre; `none` si no hay nadie.
+ * Sin persona pero con nombre: alguien de fuera que actuó desde un enlace de revisión («Maite (cliente)»).
+ */
 export const personName = (id: string | null | undefined, name: string | null | undefined, none: string): string =>
-  id ? name ?? FORMER_MEMBER : none;
+  id ? name ?? FORMER_MEMBER : name ?? none;
 
 type Transition = { to: DeliverableStatus; label: string; ownerOnly?: boolean; /** Solo si la revisión actual sigue validada. */ needsApproval?: boolean };
 const PARK: Transition[] = [

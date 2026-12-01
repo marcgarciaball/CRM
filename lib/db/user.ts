@@ -12,3 +12,11 @@ export function runAsUser<T>(driver: Driver, userId: string, fn: (q: Q) => Promi
     return fn(q);
   });
 }
+
+/** Transacción sin sesión (rol `anon`, `auth.uid()` nulo): solo puede llamar a las funciones públicas del enlace de revisión. */
+export function runAsGuest<T>(driver: Driver, fn: (q: Q) => Promise<T>): Promise<T> {
+  return driver.transaction(async (q) => {
+    await q("select set_config('request.jwt.claims', '', true), set_config('role', 'anon', true)");
+    return fn(q);
+  });
+}

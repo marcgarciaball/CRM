@@ -18,7 +18,7 @@ export type Deliverable = {
 const SELECT = `
   select d.id, d.client_id, cl.name as client_name, d.title, d.channel, d.status, d.campaign_id, c.name as campaign_name,
          d.owner_id, o.display_name as owner_name, d.brief, d.copy, d.formats, d.creative_format, d.inspo, d.copy_in, d.planned_date, d.published_on,
-         d.revision, d.approved_revision, d.approved_by, ap.display_name as approved_by_name, d.approved_at,
+         d.revision, d.approved_revision, d.approved_by, coalesce(ap.display_name, d.approved_by_guest || ' (cliente)') as approved_by_name, d.approved_at,
          d.archived_at, d.version, d.updated_at
     from deliverables d
     join clients cl on cl.id = d.client_id

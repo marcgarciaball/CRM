@@ -56,6 +56,14 @@
     [
       "20261201000002_task_claim.sql",
       "select exists (select 1 from pg_trigger where tgname = 'a0_tasks_claim') as ok"
+    ],
+    [
+      "20261201000010_review_links.sql",
+      "select to_regclass('public.review_links') is not null as ok"
+    ],
+    [
+      "20261201000011_email_notices.sql",
+      "select exists (select 1 from pg_attribute where attrelid = to_regclass('public.profiles') and attname = 'email_notices' and not attisdropped) as ok"
     ]
   ]
 }

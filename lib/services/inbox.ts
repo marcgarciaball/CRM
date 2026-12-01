@@ -20,7 +20,8 @@ export type Notice = {
 export function listNotices(q: Q, userId: string): Promise<Notice[]> {
   return q<Notice>(
     `select n.*, n.created_at >= (select notifications_seen_at from profiles where id = $1) as unread from (
-       select a.created_at, 'deliverable' as type, d.id, d.title, a.action, a.detail, a.actor_id, p.display_name as actor,
+       select a.created_at, 'deliverable' as type, d.id, d.title, a.action, a.detail, a.actor_id,
+              coalesce(p.display_name, (a.detail ->> 'guest') || ' (cliente)') as actor,
               d.client_id, cl.name as client_name
          from activity_log a
          join deliverables d on d.id = a.entity_id and a.entity_type = 'deliverable'
@@ -45,7 +46,7 @@ export function listNotices(q: Q, userId: string): Promise<Notice[]> {
        union all
        select c.created_at, case when c.task_id is not null then 'task' else 'deliverable' end,
               coalesce(c.task_id, c.deliverable_id), coalesce(t.title, d.title), 'comment',
-              jsonb_build_object('body', left(c.body, 140)), c.created_by, p.display_name,
+              jsonb_build_object('body', left(c.body, 140)), c.created_by, coalesce(p.display_name, c.guest_name || ' (cliente)'),
               coalesce(t.client_id, d.client_id), cl.name
          from comments c
          left join tasks t on t.id = c.task_id

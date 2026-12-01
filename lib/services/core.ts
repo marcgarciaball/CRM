@@ -68,7 +68,7 @@ export type EntityType = "deliverable" | "task";
 
 export function listComments(q: Q, type: EntityType, id: string): Promise<Comment[]> {
   return q<Comment>(
-    `select c.id, c.body, c.created_at, c.created_by, p.display_name as author_name
+    `select c.id, c.body, c.created_at, c.created_by, coalesce(p.display_name, c.guest_name || ' (cliente)') as author_name
        from comments c left join profiles p on p.id = c.created_by
       where c.${type}_id = $1 order by c.created_at asc limit 300`,
     [id],
@@ -83,7 +83,7 @@ export async function deleteComment(q: Q, id: string) {
 }
 export function listActivity(q: Q, type: EntityType, id: string): Promise<Activity[]> {
   return q<Activity>(
-    `select a.id::text, a.action, a.detail, a.created_at, a.actor_id, p.display_name as actor_name
+    `select a.id::text, a.action, a.detail, a.created_at, a.actor_id, coalesce(p.display_name, (a.detail ->> 'guest') || ' (cliente)') as actor_name
        from activity_log a left join profiles p on p.id = a.actor_id
       where a.entity_type = $1 and a.entity_id = $2 order by a.created_at desc, a.id desc limit 100`,
     [type, id],
