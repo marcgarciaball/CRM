@@ -75,6 +75,10 @@ export const CAMPAIGN_STATUS_LABEL: Record<CampaignStatus, string> = {
 };
 
 /** Rol en la plataforma (no confundir con el papel dentro de un cliente: `CLIENT_ROLE_LABEL`). */
+export const IDEA_STATUSES = ["open", "used", "discarded"] as const;
+export type IdeaStatus = (typeof IDEA_STATUSES)[number];
+export const IDEA_STATUS_LABEL: Record<IdeaStatus, string> = { open: "Pendiente", used: "Usada", discarded: "Descartada" };
+
 export const ROLE_LABEL = { admin: "Administración de plataforma", member: "Persona" } as const;
 export const CLIENT_ROLE_LABEL = { owner: "Propiedad", member: "Miembro" } as const;
 

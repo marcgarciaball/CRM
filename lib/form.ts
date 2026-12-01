@@ -1,4 +1,4 @@
-import { isLocalDate } from "./dates";
+import { isLocalDate, isYearMonth } from "./dates";
 import { AppError } from "./errors";
 
 /** Validación de entrada de formularios en el servidor. Los mensajes se muestran a la persona usuaria. */
@@ -37,6 +37,13 @@ export function optDate(fd: FormData, key: string): string | null {
   if (!v) return null;
   if (!isLocalDate(v)) throw new AppError("La fecha no es válida.");
   return v;
+}
+/** Mes de un `<input type="month">` (YYYY-MM) como fecha del día 1; vacío → null. */
+export function optMonth(fd: FormData, key: string): string | null {
+  const v = raw(fd, key);
+  if (!v) return null;
+  if (!isYearMonth(v)) throw new AppError("El mes no es válido.");
+  return `${v}-01`;
 }
 export function oneOf<T extends string>(fd: FormData, key: string, values: readonly T[], fallback?: T): T {
   const v = raw(fd, key);

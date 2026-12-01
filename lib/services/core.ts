@@ -29,7 +29,7 @@ export function listProfiles(q: Q, clientId: string, onlyActive = true): Promise
   );
 }
 
-type Versioned = "campaigns" | "deliverables" | "tasks" | "resources";
+type Versioned = "campaigns" | "deliverables" | "tasks" | "resources" | "ideas";
 
 /**
  * UPDATE con control de concurrencia optimista: si `version` no coincide con la

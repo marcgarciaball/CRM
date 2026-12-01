@@ -11,6 +11,7 @@ import { createCampaign, createNewsletterCampaign, getCampaign, updateCampaign, 
 import { addComment, deleteComment, deletePermanently, setArchived } from "@/lib/services/core";
 import { createDeliverable, getDeliverable, transitionDeliverable, updateDeliverable } from "@/lib/services/deliverables";
 import { markNoticesSeen } from "@/lib/services/inbox";
+import { getIdea } from "@/lib/services/ideas";
 import { getResource } from "@/lib/services/resources";
 import { createTask, getTask, moveTask, setTaskStatus, updateTask } from "@/lib/services/tasks";
 
@@ -154,9 +155,9 @@ export const deleteCommentAction: Action = async (_prev, fd) => run(async (q) =>
 
 // ── Archivar y eliminar ────────────────────────────────────────────────────
 const TABLES = { campaign: "campaigns", deliverable: "deliverables", task: "tasks" } as const;
-const LIST_PATH = { campaign: "campanas", deliverable: "trabajo", task: "trabajo", resource: "recursos" } as const;
-const LIST_QUERY = { campaign: "", deliverable: "?tab=entregables", task: "", resource: "" } as const;
-const GET = { campaign: getCampaign, deliverable: getDeliverable, task: getTask, resource: getResource } as const;
+const LIST_PATH = { campaign: "campanas", deliverable: "trabajo", task: "trabajo", resource: "recursos", idea: "ideas" } as const;
+const LIST_QUERY = { campaign: "", deliverable: "?tab=entregables", task: "", resource: "", idea: "" } as const;
+const GET = { campaign: getCampaign, deliverable: getDeliverable, task: getTask, resource: getResource, idea: getIdea } as const;
 
 export const archiveAction: Action = async (_prev, fd) =>
   run(async (q) => {
@@ -167,14 +168,14 @@ export const archiveAction: Action = async (_prev, fd) =>
 /** Eliminación definitiva: solo la propiedad del cliente (lo hace cumplir RLS). Después vuelve a la lista del cliente. */
 export const deleteAction: Action = async (_prev, fd) =>
   run(async (q) => {
-    const type = oneOf(fd, "type", ["campaign", "deliverable", "task", "resource"] as const);
+    const type = oneOf(fd, "type", ["campaign", "deliverable", "task", "resource", "idea"] as const);
     const id = uuid(fd, "id");
     // El cliente al que volver es el del registro, leído antes de borrarlo (no el que diga el formulario).
     const record = await GET[type](q, id);
     if (!record) throw new AppError("No se ha encontrado el registro.", "not_found");
     // Los ficheros de la creatividad no se borran solos al eliminar el entregable: se recogen antes.
     const files = type === "deliverable" ? await assetPaths(q, id) : [];
-    await deletePermanently(q, type === "resource" ? "resources" : TABLES[type], id);
+    await deletePermanently(q, type === "resource" ? "resources" : type === "idea" ? "ideas" : TABLES[type], id);
     await removeObjects(files);
     return { redirect: clientPath(record.client_id, LIST_PATH[type]) + LIST_QUERY[type] };
   });
