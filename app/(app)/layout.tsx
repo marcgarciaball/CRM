@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, Search } from "lucide-react";
+import { Bell, CircleHelp, Search } from "lucide-react";
 import { logoutAction } from "@/app/actions/account";
 import { ClientSwitcher } from "@/components/client-switcher";
 import { AppNav } from "@/components/nav";
@@ -21,6 +21,7 @@ function UserMenu({ name, role }: { name: string; role: "admin" | "member" }) {
       <div className="absolute top-full right-0 z-40 mt-1 w-56 border border-ink bg-surface p-1 text-sm">
         <p className="px-3 py-1.5 text-xs text-muted">{name} · <span className="font-mono uppercase">{ROLE_LABEL[role]}</span></p>
         <Link href="/perfil" className="block px-3 py-2 hover:bg-subtle">Perfil</Link>
+        <Link href="/ayuda" className="block px-3 py-2 hover:bg-subtle">Ayuda</Link>
         {role === "admin" && <Link href="/admin/usuarios" className="block px-3 py-2 hover:bg-subtle">Administración</Link>}
         <form action={logoutAction}>
           <button type="submit" className="block w-full cursor-pointer px-3 py-2 text-left hover:bg-subtle">Cerrar sesión</button>
@@ -49,6 +50,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <QuickCreateMenu clients={clients} />
         </div>
         <AppNav variant="sidebar" />
+        <Link href="/ayuda" className="mt-auto mb-4 mx-3 flex items-center gap-2.5 px-3 py-2 text-sm text-white/70 hover:bg-white/10 hover:text-white">
+          <CircleHelp size={17} aria-hidden />
+          Ayuda
+        </Link>
       </aside>
       <header className="sticky top-0 z-20 flex items-center gap-2 border-b-2 border-ink bg-surface px-4 py-2 sm:px-6">
         <Link href="/" className="font-brand mr-1 text-base md:hidden">{APP_NAME}</Link>

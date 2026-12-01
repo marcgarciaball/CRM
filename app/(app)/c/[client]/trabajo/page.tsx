@@ -52,7 +52,7 @@ export default async function WorkPage({ params, searchParams }: { params: Promi
 
   return (
     <>
-      <PageHeader title="Trabajo" />
+      <PageHeader title="Trabajo" actions={<Link href="/ayuda#estados-tareas" className="text-sm underline underline-offset-2 hover:bg-subtle">¿Qué significa cada estado?</Link>} />
       <Tabs current={tab} tabs={[{ key: "tareas", label: "Tareas", href: base }, { key: "entregables", label: "Entregables", href: `${base}?tab=entregables` }]} />
 
       {tab === "tareas" ? (
