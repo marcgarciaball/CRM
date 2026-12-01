@@ -1,8 +1,32 @@
 # Estado del proyecto · Workspace
 
-Actualizado: 2026-11-24
+Actualizado: 2026-12-01
 
 (Antes «Amapola Workspace». Las notas de historial de más abajo conservan los nombres de su momento.)
+
+## Repaso de pendientes (2026-12-01)
+- **Seguridad**: las tablas de Resultados y Rentabilidad no impedían cambiar `client_id`; alguien en dos clientes
+  podía mover un producto o una cifra de uno a otro. Migración `20261201000001_client_id_fixed.sql` (trigger
+  `keep_client_id`, como ya tenían campañas, entregables y tareas).
+- **Tareas**: poner «En curso» una tarea sin responsable la asigna a quien lo hace (`20261201000002_task_claim.sql`).
+  «Bloqueada» no exige motivo: la ayuda pide dejarlo en un comentario.
+- **Migraciones**: `supabase/migration-checks.json` tiene una comprobación por migración (un test exige que estén
+  todas). La usan `scripts/aplicar-migraciones.mjs` (ahora en git; sirve para cualquier migración y para una base
+  nueva) y la pantalla de error, que dice qué migraciones faltan en vez de «problema de conexión».
+- **Ayuda** en `/ayuda` (menú de usuario, pie de la barra lateral y «¿Qué significa cada estado?» en Trabajo): cómo
+  usar la plataforma, cada pestaña, estados de tarea y de entregable, y cómo cargar cifras.
+- **Importar CSV**: números con coma decimal y con miles («1.234,5», «1,234.5»); CSV guardados en Windows
+  (Windows-1252); aviso claro si es un Excel renombrado; columnas repetidas rechazadas; aviso de tamaño antes de
+  enviar (antes, más de 1 MB daba el error genérico de Next). En formularios, «1,234.5» ya no se lee mal.
+- **Rentabilidad**: aviso de costes fijos sin importe (no cuentan en el total); los meses con solo comentario se
+  pueden borrar; un producto sin ventas con buen margen sale como «Poco volumen».
+- Borrado `e2e/zz-debug.spec.ts` (temporal, con rutas antiguas).
+- Verificado: `npm run check` (307 pruebas, build), los 6 CSV reales de `strategy/` se leen igual que antes (19 meses,
+  140 filas de Meta, 44 productos, 18 costes fijos, 18 meses de gastos, 1.028 ventas), y la demo por HTTP: `/ayuda` 200
+  (sin sesión → `/login`), todas las pestañas 200 como Propiedad y como miembro, Rentabilidad con etiquetas, cliente
+  ajeno 404. NO verificado en navegador (pantalla de error con migraciones que faltan, aviso de tamaño del archivo).
+- **Pendiente en producción**: aplicar las dos migraciones nuevas con
+  `node --env-file=.env.local scripts/aplicar-migraciones.mjs --apply`.
 
 ## Rentabilidad (2026-11-24)
 - Pestaña **Rentabilidad** en cada cliente (`/c/<cliente>/rentabilidad`), después de Resultados: ventas frente a gastos
@@ -186,8 +210,6 @@ Sustituye al PPTX de calendario y piezas. Se construyó cuando el trabajo multic
    restaurar un cliente mientras se desactiva a su única Propiedad.
 9. La categoría sugerida de un enlace ya no reconoce `byamapolalab.com` como «Tienda» (se quitó al hacer neutros los
    nombres): esos enlaces se sugieren como «Otro» y se cambian a mano. Shopify sigue reconociéndose.
-10. `e2e/zz-debug.spec.ts` es un archivo temporal de otra persona que todavía usa rutas antiguas (`/campanas/nueva`):
-   fallará si se ejecuta Playwright. No se ha borrado; su dueño debe borrarlo o actualizarlo.
 
 ## Bloqueos / pendiente externo
 - Crear el proyecto de Supabase, aplicar migraciones, variables de entorno, primeras administradoras (README).
@@ -196,7 +218,7 @@ Sustituye al PPTX de calendario y piezas. Se construyó cuando el trabajo multic
 - La revisión final de todo el proyecto (multi-cliente + diapositivas juntos) no se ha hecho: se canceló a medias.
 
 ## Siguiente paso
-1. Borrar o actualizar `e2e/zz-debug.spec.ts`; después `PW_CHANNEL=chrome npm run test:e2e` y corregir lo que falle.
+1. `PW_CHANNEL=chrome npm run test:e2e` y corregir lo que falle.
 2. Renombrar `AMAPOLA_DEMO*` a `WORKSPACE_DEMO*` en `.env.local` si aparecen, y borrar la carpeta de demo persistente
    si existe.
 3. Conectar Supabase de pruebas y repasar a mano: migraciones, entrar con email y con Google, añadir por email,
