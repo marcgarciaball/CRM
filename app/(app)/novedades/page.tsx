@@ -2,24 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { markNoticesSeenAction } from "@/app/actions/work";
 import { ActionButton } from "@/components/action-form";
-import { describeActivity } from "@/components/discussion";
 import { Empty, PageHeader } from "@/components/ui";
 import { formatInstant } from "@/lib/dates";
-import { personName } from "@/lib/labels";
+import { noticeText } from "@/lib/activity-text";
 import { load } from "@/lib/load";
 import { clientPath, deliverablePath, taskPath } from "@/lib/paths";
-import { listNotices, type Notice } from "@/lib/services/inbox";
+import { listNotices } from "@/lib/services/inbox";
 
 export const metadata: Metadata = { title: "Novedades" };
 
-function text(n: Notice): string {
-  const who = personName(n.actor_id, n.actor, "Alguien");
-  if (n.action === "comment") return `${who} comentó: «${n.detail.body}»`;
-  if (n.type === "task" && n.action === "created") return `${who} te asignó esta tarea`;
-  if (n.action === "assignee") return `${who} te asignó esta tarea`;
-  if (n.type === "deliverable" && n.action === "status" && n.detail.to === "in_review") return `${who} pide revisión`;
-  return `${who} ${describeActivity({ id: "", action: n.action, detail: n.detail, created_at: n.created_at, actor_id: n.actor_id, actor_name: n.actor }, n.type, new Map())}`;
-}
+const text = noticeText;
 
 export default async function NoticesPage() {
   // Novedades de todos los clientes de la persona; cada una indica su cliente.

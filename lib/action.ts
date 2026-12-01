@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "./auth";
 import { withUser, type Q } from "./db";
+import { scheduleNoticeEmails } from "./email/flush";
 import { toAppError } from "./errors";
 import type { Profile } from "./services/core";
 
@@ -37,6 +38,7 @@ export async function run(fn: (q: Q, user: Profile) => Promise<Result>): Promise
     return { error: err.message, conflict: err.code === "conflict" };
   }
   revalidatePath("/", "layout");
+  scheduleNoticeEmails();
   if (result?.redirect) redirect(result.redirect);
   return result?.state ?? { ok: true };
 }

@@ -87,6 +87,13 @@ export const updateOwnNameAction: Action = async (_prev, fd) =>
     return { state: { ok: true, notice: "Nombre guardado." } };
   });
 
+/** Avisos por email de la propia persona: al momento (lo de Novedades) y el resumen de la mañana. */
+export const updateEmailPrefsAction: Action = async (_prev, fd) =>
+  run(async (q, user) => {
+    await q("update profiles set email_notices = $2, email_digest = $3 where id = $1", [user.id, bool(fd, "email_notices"), bool(fd, "email_digest")]);
+    return { state: { ok: true, notice: "Preferencias guardadas." } };
+  });
+
 /**
  * Nombre, rol de plataforma y acceso de una persona. La base de datos rechaza el cambio si quien lo pide no es
  * administración, y también desactivar a la única propiedad de un cliente (el mensaje nombra los clientes y se muestra tal cual).

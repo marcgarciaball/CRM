@@ -1,6 +1,7 @@
 import { addCommentAction, deleteCommentAction } from "@/app/actions/work";
-import { formatDate, formatInstant } from "@/lib/dates";
-import { DELIVERABLE_STATUS_LABEL, FORMER_MEMBER, TASK_STATUS_LABEL, personName } from "@/lib/labels";
+import { formatInstant } from "@/lib/dates";
+import { describeActivity as describe } from "@/lib/activity-text";
+import { personName } from "@/lib/labels";
 import type { Activity, Comment, EntityType, Profile } from "@/lib/services/core";
 import { ActionButton, ActionForm } from "./action-form";
 import { Empty, Section } from "./ui";
@@ -40,42 +41,7 @@ export function Comments({ type, id, comments, user, isOwner, readOnly = false }
   );
 }
 
-const MATERIAL_REASON: Record<string, string> = {
-  material_added: "se añadió el material con aprobación",
-  material_removed: "se quitó el material con aprobación",
-  material_approval_flag: "cambió si requiere aprobación el material",
-  material_url_changed: "cambió la URL del material",
-  material_marked_updated: "se marcó como actualizado el material",
-};
-
-const CREATIVE_REASON: Record<string, string> = {
-  asset_added: "se subió a la creatividad final el archivo",
-  asset_removed: "se quitó de la creatividad final el archivo",
-};
-
-function describe(a: Pick<Activity, "action" | "detail"> & Partial<Activity>, type: EntityType, people: Map<string, string>): string {
-  const d = a.detail;
-  const status = (s: unknown) => (type === "task" ? TASK_STATUS_LABEL : DELIVERABLE_STATUS_LABEL)[s as never] ?? String(s);
-  // Sin lista de personas (novedades) no se sabe quién es; con ella, quien no está es un antiguo miembro.
-  const person = (v: unknown) => (v ? people.get(String(v)) ?? (people.size > 0 ? FORMER_MEMBER.toLowerCase() : "otra persona") : "nadie");
-  const date = (v: unknown) => (v ? formatDate(String(v)) : "sin fecha");
-  switch (a.action) {
-    case "created": return "creó el registro";
-    case "status": return `cambió el estado: ${status(d.from)} → ${status(d.to)}${d.revision ? ` (revisión ${d.revision})` : ""}`;
-    case "copy_changed": return `cambió el copy (revisión ${d.revision})`;
-    case "material_changed": return `nueva revisión: ${MATERIAL_REASON[String(d.reason)] ?? "cambió un material"} «${d.resource}»`;
-    case "creative_changed": return `nueva revisión: ${CREATIVE_REASON[String(d.reason)] ?? "cambió la creatividad final"} «${d.file}»`;
-    case "planned_date": return `cambió la fecha prevista: ${date(d.from)} → ${date(d.to)}`;
-    case "due_date": return `cambió la fecha límite: ${date(d.from)} → ${date(d.to)}`;
-    case "owner": case "assignee": return `cambió la persona responsable: ${person(d.from)} → ${person(d.to)}`;
-    case "campaign": return "cambió la campaña";
-    case "archived": return "archivó el registro";
-    case "restored": return "recuperó el registro del archivo";
-    default: return a.action;
-  }
-}
-
-export { describe as describeActivity };
+export { describeActivity } from "@/lib/activity-text";
 
 /** `people`: todas las personas del cliente, también las desactivadas; quien no esté es un antiguo miembro. */
 export function History({ type, activity, people }: { type: EntityType; activity: Activity[]; people: Profile[] }) {
