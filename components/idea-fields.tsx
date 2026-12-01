@@ -60,9 +60,10 @@ export function IdeaFields({ idea, idPrefix, themes, compact, withPriority }: {
   );
 }
 
-/** Punto de prioridad: naranja lleno = alta, anillo negro = media, anillo gris = baja. */
+/** Punto de prioridad, siempre relleno: naranja = alta, amarillo = media, azul grisáceo = baja. */
 export function PriorityDot({ priority }: { priority: IdeaPriority }) {
-  const cls = priority === "high" ? "border-accent bg-accent" : priority === "medium" ? "border-ink" : "border-muted";
+  const cls = priority === "high" ? "border-accent bg-accent"
+    : priority === "medium" ? "border-[#f5b700] bg-[#f5b700]" : "border-[#9db4cf] bg-[#9db4cf]";
   return <span aria-hidden className={`inline-block size-3 shrink-0 rounded-full border-2 ${cls}`} />;
 }
 
