@@ -4,6 +4,20 @@ Actualizado: 2026-12-01
 
 (Antes «Amapola Workspace». Las notas de historial de más abajo conservan los nombres de su momento.)
 
+## Ideas: rediseño de la lista (2026-12-01)
+- Marc: con 43 ideas la lista era inusable (todo el texto, botones grandes, sin prioridad ni urgencia). Ahora: una línea
+  por idea, agrupadas por mes (Atrasadas, Este mes, Próximo mes, Más adelante, Sin fecha), prioridad alta/media/baja
+  (punto, se cambia con un clic) primero dentro de cada grupo, esfuerzo 🟢🟡🔴, tema corto y filtrable, el texto se
+  despliega al pinchar, ✓/✕ pequeños, «Nueva idea» como botón; Ideas va encima de Recursos en la navegación.
+  Diseño: `docs/superpowers/specs/2026-12-01-ideas-rediseno-design.md`.
+- Migración `20261201000030_ideas_priority.sql` (columnas `priority` y `effort`).
+- `scripts/ideas-limpieza.mjs`: pasa las 10 «⭐ prioritarias» a prioridad alta, el «Esfuerzo: …» del texto a su campo y
+  el tema largo a corto (Navidad, Puente, Reyes, Enero, Reseñas, Producto). Probado sobre las 43 ideas: cambian 42, la
+  segunda pasada no cambia nada.
+- Verificado: `npm run check` (343 pruebas, build); demo por HTTP: grupos y orden, cambio de prioridad, filtros de
+  prioridad y tema, tema inexistente → vacío, prioridad inválida → error. NO verificado en navegador (sandbox).
+- **Pendiente en producción**: aplicar la migración; ejecutar `scripts/ideas-limpieza.mjs --apply`.
+
 ## Ideas (2026-12-01)
 - Pestaña **Ideas** en cada cliente (`/c/<cliente>/ideas`, tras Recursos): ideas sueltas o de un brainstorming con
   «para cuándo» aproximado (mes opcional + momento libre, p. ej. «San Valentín») y estado Pendiente / Usada / Descartada.

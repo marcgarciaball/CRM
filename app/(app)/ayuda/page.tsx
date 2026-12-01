@@ -83,7 +83,7 @@ export default function HelpPage() {
           ["Campañas", "Agrupan piezas y tareas de varios meses (Black Friday, Navidad…). Con el selector ves también las campañas de Meta importadas."],
           ["Resultados", "Ventas, pedidos, descuentos, inversión en Meta, conversión y clientes, mes a mes y frente al año anterior."],
           ["Rentabilidad", "Escandallo de cada producto, márgenes, qué potenciar, gastos frente a ventas y punto de equilibrio."],
-          ["Ideas", "Ideas sueltas o de un brainstorming, con un «para cuándo» aproximado (mes y momento, como «San Valentín»). Cuando una se use o deje de servir, márcala como Usada o Descartada: sigue guardada, pero ya no aparece entre las pendientes."],
+          ["Ideas", "Ideas sueltas o de un brainstorming, agrupadas por urgencia: atrasadas, este mes, el próximo, más adelante y sin fecha. Dentro de cada grupo, primero las de prioridad alta (punto naranja; clic en el punto para cambiarla). Pincha una idea para leerla. ✓ la marca como usada y ✕ la descarta: sigue guardada, pero sale de las pendientes."],
           ["Recursos", "Enlaces reutilizables (Figma, Drive, documentos…) que se pueden enganchar a varias tareas o piezas."],
           ["Ajustes", "Datos del cliente y personas con acceso. Archivar un cliente lo deja en solo lectura."],
         ]} />
