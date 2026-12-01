@@ -142,6 +142,29 @@ Sin emails inventados ni contraseñas compartidas:
 4. En el inicio, pulsa **Crea tu primer cliente**: serás su Propiedad.
 5. Desde los ajustes del cliente, añade al resto del equipo por email. No hay invitaciones desde la administración.
 
+### Avisos por email (Resend)
+
+1. Crea una cuenta en [Resend](https://resend.com) y verifica tu dominio (**Domains → Add domain**, añade los
+   registros DNS que te indica). Sin dominio verificado, Resend solo deja enviar a tu propio email.
+2. **API Keys → Create API key** (permiso *Sending access*).
+3. En Vercel (y en `.env.local` si quieres probarlo en local) define `RESEND_API_KEY`, `EMAIL_FROM` (por ejemplo
+   `Workspace <avisos@tu-dominio.com>`) y `CRON_SECRET` (cualquier texto largo y aleatorio).
+
+Qué se envía:
+- **Al momento**: lo que a cada persona le aparece en Novedades (le asignan una tarea, comentan su trabajo, piden su
+  revisión, el cliente valida o pide cambios…), nunca por sus propias acciones, y sin lo que ya ha visto en la app.
+  Se envía al terminar cada acción; si coinciden varias novedades, van en un solo email.
+- **Resumen de la mañana**, de lunes a viernes (cron de `vercel.json`, hacia las 7–8 h de Madrid): lo atrasado, lo que
+  vence hoy o mañana y, para la Propiedad, lo que espera su revisión.
+- Cada persona los activa o desactiva en **Perfil**. Sin `RESEND_API_KEY` o `EMAIL_FROM` no se envía nada.
+
+### Enlace de revisión para el cliente
+
+En **Ajustes del cliente → Enlace de revisión**, la Propiedad crea un enlace para una persona del cliente. Quien lo
+abre, sin cuenta, ve las piezas en revisión y puede validarlas, pedir cambios o comentar; queda a su nombre
+(«Maite (cliente)»). Caduca a los 30 días y se puede revocar. Solo se guarda su hash: el enlace se ve una vez al
+crearlo. Cualquiera que lo reciba puede validar: mándalo solo a quien deba hacerlo.
+
 ## Arranque local
 
 ```bash
@@ -166,7 +189,7 @@ tiene una sola conexión, así que no prueba bloqueos bajo concurrencia.
 ## Despliegue recomendado
 
 1. Proyecto de Supabase de producción configurado como arriba.
-2. Aplicación en Vercel (u otro alojamiento de Node): define las cinco variables de `env.example` como variables de
+2. Aplicación en Vercel (u otro alojamiento de Node): define las variables de `env.example` como variables de
    entorno del proyecto. No definas `WORKSPACE_DEMO`.
 3. Tras el primer despliegue, comprueba: entrar (con email y con Google), crear un cliente, crear una tarea, añadir a
    una persona por email y abrir su invitación.
@@ -195,7 +218,7 @@ Los archivos de Figma y Drive no se guardan aquí: solo sus enlaces. Guardar un 
 ## Fuera de alcance (a propósito)
 
 - Marca, campos, canales o flujos propios por cliente: todos usan el mismo modelo de campañas, entregables y tareas.
-- Un rol de revisión limitado para el personal del propio cliente: solo hay Propiedad y Miembro.
+- Un rol con cuenta para el personal del propio cliente: solo hay Propiedad y Miembro (el cliente revisa con un enlace).
 - Registro público, otros proveedores de entrada aparte de Google, facturación.
 - Mover trabajo de un cliente a otro; borrar un cliente definitivamente (solo se archiva).
 - Traducir la interfaz: sigue en español.

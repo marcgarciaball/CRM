@@ -4,6 +4,29 @@ Actualizado: 2026-12-01
 
 (Antes «Amapola Workspace». Las notas de historial de más abajo conservan los nombres de su momento.)
 
+## Revisión del cliente y avisos por email (2026-12-01)
+Decisiones de Marc: el cliente **también valida** desde el enlace; emails con **Resend**; Maite (dueña de Amapola)
+sigue como Miembro y valida con un enlace de revisión, sin usar la plataforma.
+- **Enlace de revisión** (`20261201000010_review_links.sql`): la Propiedad lo crea en Ajustes para una persona; se
+  guarda solo su hash (se ve una vez), caduca a los 30 días y se revoca. `/revision/<enlace>` (pública, sin sesión, rol
+  `anon`, `referrer: no-referrer`) muestra las piezas en revisión, con cambios pedidos y validadas sin publicar, con su
+  creatividad (`/revision/<enlace>/media/<id>`) y comentarios. Quien revisa valida, pide cambios (con comentario) o
+  comenta; firma con el nombre del enlace (editable, se recuerda en su navegador). Todo pasa por funciones `review_*`
+  que comprueban el enlace; la validación sin sesión solo la admite el trigger cuando la marca `review_decide` en su
+  transacción. No valida una revisión que no ha visto (`p_revision`). En la app sale como «Maite (cliente)» en
+  historial, comentarios, «Validado por» y Novedades.
+- **Emails** (`20261201000011_email_notices.sql`, `lib/email/`): al terminar cada acción (`after()`), cada persona recibe
+  en un solo email lo nuevo de sus Novedades (no lo propio ni lo ya visto); `notices_emailed_at` evita repetir y un
+  fallo se reintenta. Resumen de lunes a viernes (`vercel.json` → `/api/cron/avisos`, con `CRON_SECRET`): atrasado,
+  hoy y mañana y, para la Propiedad, lo que espera revisión. Preferencias en Perfil. Sin `RESEND_API_KEY` y
+  `EMAIL_FROM` no se envía nada.
+- Verificado: `npm run check` (324 pruebas, build); demo por HTTP con un enlace preparado en la base: página pública 200
+  con piezas y botones, enlace falso «ya no es válido», archivo ajeno 404, Ajustes con la sección de enlaces, Perfil con
+  las preferencias, cron sin secreto 401. NO verificado: en navegador (formularios, copiar el enlace), contra Resend real
+  (dominio, entrega) ni el cron en Vercel.
+- **Pendiente en producción**: aplicar las 2 migraciones nuevas; en Resend verificar el dominio y crear la clave; en
+  Vercel definir `RESEND_API_KEY`, `EMAIL_FROM` y `CRON_SECRET`, y volver a desplegar.
+
 ## Repaso de pendientes (2026-12-01)
 - **Seguridad**: las tablas de Resultados y Rentabilidad no impedían cambiar `client_id`; alguien en dos clientes
   podía mover un producto o una cifra de uno a otro. Migración `20261201000001_client_id_fixed.sql` (trigger

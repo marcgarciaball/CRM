@@ -56,7 +56,8 @@ export default function HelpPage() {
 
       <nav aria-label="En esta página" className="mb-6 flex flex-wrap gap-x-4 gap-y-1 text-sm">
         {[["basico", "Lo básico"], ["pestanas", "Cada pestaña"], ["dia", "El día a día"], ["estados-tareas", "Estados de tarea"],
-          ["estados-entregables", "Estados de entregable"], ["datos", "Cargar cifras"], ["trucos", "Trucos"]].map(([id, label]) => (
+          ["estados-entregables", "Estados de entregable"], ["revision", "Revisión del cliente"], ["avisos", "Avisos por email"],
+          ["datos", "Cargar cifras"], ["trucos", "Trucos"]].map(([id, label]) => (
           <a key={id} href={`#${id}`} className="underline underline-offset-2 hover:bg-subtle">{label}</a>
         ))}
       </nav>
@@ -68,7 +69,7 @@ export default function HelpPage() {
           Entre clientes no se ve nada.
         </p>
         <Rows rows={[
-          ["Propiedad", "Quien crea el cliente. Además de todo lo demás: valida piezas, borra, añade o quita personas, ve los salarios en Rentabilidad y edita los gastos."],
+          ["Propiedad", "Quien crea el cliente. Además de todo lo demás: valida piezas, borra, añade o quita personas, crea enlaces de revisión, ve los salarios en Rentabilidad y edita los gastos."],
           ["Miembro", "Ve todo y edita casi todo: crea tareas y piezas, comenta, pide revisión, importa cifras."],
         ]} />
         <p>Para dar acceso a alguien: <strong>Ajustes → Personas</strong>, añadir por email. Si no tiene cuenta, le llega una invitación. Se entra con email y contraseña o con Google.</p>
@@ -113,6 +114,28 @@ export default function HelpPage() {
         </p>
         <Rows rows={DELIVERABLE_HELP.map(([s, text]) => [<DeliverableStatusBadge key={s} status={s} />, text])} />
         <p>Los tres estados de espera o pausa no son un atajo: al retomarlos, la pieza vuelve a preparación o a revisión, y solo vuelve a «Validado» si nada ha cambiado desde la validación.</p>
+      </Block>
+
+      <Block id="revision" title="Revisión del cliente">
+        <p>
+          El cliente no necesita cuenta. En <strong>Ajustes → Enlace de revisión</strong>, la Propiedad crea un enlace para una persona
+          (por ejemplo, «Maite») y se lo manda. Con él, esa persona ve las piezas en revisión y puede <strong>validarlas</strong>, pedir
+          cambios o comentar. En la app aparece como «Maite (cliente)» en el historial, los comentarios y Novedades.
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Copia el enlace al crearlo: por seguridad no se vuelve a mostrar. Si se pierde, crea otro.</li>
+          <li>Caduca a los 30 días y se puede revocar en cualquier momento.</li>
+          <li>Quien tenga el enlace puede validar: mándalo solo a quien deba hacerlo.</li>
+          <li>Si la pieza cambia mientras el cliente la mira, tendrá que recargar antes de validar: nunca valida algo que no ha visto.</li>
+        </ul>
+      </Block>
+
+      <Block id="avisos" title="Avisos por email">
+        <p>
+          Te llega un email con lo que aparece en tus Novedades: te asignan una tarea, te comentan, piden tu revisión, el cliente valida
+          o pide cambios… Nunca por lo que haces tú. Y de lunes a viernes, por la mañana, un resumen con lo atrasado, lo que vence hoy o
+          mañana y lo que espera tu revisión. Puedes desactivar cualquiera de los dos en <strong>Perfil</strong>.
+        </p>
       </Block>
 
       <Block id="datos" title="Cargar cifras (Resultados y Rentabilidad)">
