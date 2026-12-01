@@ -88,6 +88,20 @@ describe("gastos mensuales: los ve todo el equipo, los escribe la Propiedad", ()
   });
 });
 
+describe("una fila no cambia de cliente", () => {
+  it("un miembro de dos clientes no mueve productos, ventas ni cifras de uno a otro", async () => {
+    // Elisa es miembro de A y de B: las políticas le dejan escribir en los dos.
+    const [p] = await addProduct(t.elisa, c.a);
+    await expect(as(t.elisa, (q) => q("update client_products set client_id = $1 where id = $2", [c.b, p.id]))).rejects.toThrow(/otro cliente/);
+    await as(t.elisa, (q) => q("insert into client_cost_settings (client_id, iva) values ($1, 0.21)", [c.a]));
+    await expect(as(t.elisa, (q) => q("update client_cost_settings set client_id = $1 where client_id = $2", [c.b, c.a]))).rejects.toThrow(/otro cliente/);
+    await as(t.elisa, (q) => q("insert into client_metrics_monthly (client_id, month, ventas_totales) values ($1, '2026-03-01', 100)", [c.a]));
+    await expect(as(t.elisa, (q) => q("update client_metrics_monthly set client_id = $1 where client_id = $2", [c.b, c.a]))).rejects.toThrow(/otro cliente/);
+    expect(await count(t.maite, "client_products", c.a)).toBe(1);
+    await sys("delete from client_metrics_monthly");
+  });
+});
+
 describe("cliente archivado", () => {
   it("no admite cambios", async () => {
     await sys("update clients set archived_at = now() where id = $1", [c.a]);
