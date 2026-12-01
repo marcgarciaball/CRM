@@ -5,18 +5,18 @@ Actualizado: 2026-12-01
 (Antes «Amapola Workspace». Las notas de historial de más abajo conservan los nombres de su momento.)
 
 ## Ideas: rediseño de la lista (2026-12-01)
-- Marc: con 43 ideas la lista era inusable (todo el texto, botones grandes, sin prioridad ni urgencia). Ahora: una línea
-  por idea, agrupadas por mes (Atrasadas, Este mes, Próximo mes, Más adelante, Sin fecha), prioridad alta/media/baja
-  (punto, se cambia con un clic) primero dentro de cada grupo, esfuerzo 🟢🟡🔴, tema corto y filtrable, el texto se
-  despliega al pinchar, ✓/✕ pequeños, «Nueva idea» como botón; Ideas va encima de Recursos en la navegación.
-  Diseño: `docs/superpowers/specs/2026-12-01-ideas-rediseno-design.md`.
-- Migración `20261201000030_ideas_priority.sql` (columnas `priority` y `effort`).
-- `scripts/ideas-limpieza.mjs`: pasa las 10 «⭐ prioritarias» a prioridad alta, el «Esfuerzo: …» del texto a su campo y
-  el tema largo a corto (Navidad, Puente, Reyes, Enero, Reseñas, Producto). Probado sobre las 43 ideas: cambian 42, la
-  segunda pasada no cambia nada.
-- Verificado: `npm run check` (343 pruebas, build); demo por HTTP: grupos y orden, cambio de prioridad, filtros de
-  prioridad y tema, tema inexistente → vacío, prioridad inválida → error. NO verificado en navegador (sandbox).
-- **Pendiente en producción**: aplicar la migración; ejecutar `scripts/ideas-limpieza.mjs --apply`.
+- Marc: con 43 ideas la lista era inusable (todo el texto, botones grandes, sin prioridad ni urgencia). Ahora es una
+  **tabla ordenable por columnas** (Prioridad, Idea, Tema, Para cuándo, Esfuerzo y Estado si hay cerradas; por defecto
+  por fecha, lo más urgente arriba, prioridad alta antes dentro del mes; atrasadas en rojo). Pinchar una idea la abre en
+  una **ventana** (texto, prioridad con un clic, ✓/✕, «Editar» plegado, eliminar para la Propiedad); «Nueva idea»
+  también es ventana. La página `/ideas/<id>` sigue para enlaces directos. Filtros de estado, prioridad y tema. Ideas va
+  encima de Recursos. Diseño: `docs/superpowers/specs/2026-12-01-ideas-rediseno-design.md` (después Marc pidió ventana
+  y columnas en vez de grupos por mes).
+- Migración `20261201000030_ideas_priority.sql` (columnas `priority` y `effort`) — **aplicada**.
+- `scripts/ideas-limpieza.mjs` — **ejecutado** en producción (42 de 43 ideas: 10 a prioridad alta, esfuerzo a su campo,
+  tema corto).
+- Editar no toca la prioridad (se cambia aparte con un clic), para no pisarla con un formulario abierto antes.
+- Verificado: `npm run check`; demo por HTTP. NO verificado en navegador (sandbox): ventana, orden de columnas, móvil.
 
 ## Ideas (2026-12-01)
 - Pestaña **Ideas** en cada cliente (`/c/<cliente>/ideas`, tras Recursos): ideas sueltas o de un brainstorming con

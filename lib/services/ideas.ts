@@ -1,4 +1,4 @@
-import { addMonths, type LocalDate } from "../dates";
+import type { LocalDate } from "../dates";
 import type { Q } from "../db/types";
 import { AppError } from "../errors";
 import type { IdeaEffort, IdeaPriority, IdeaStatus } from "../labels";
@@ -34,10 +34,11 @@ export async function getIdea(q: Q, id: string): Promise<Idea | null> {
   return (await q<Idea>(`${IDEA_SELECT} where i.id = $1`, [id]))[0] ?? null;
 }
 
-export async function updateIdea(q: Q, id: string, version: number | null, input: IdeaInput) {
+/** Sin `priority`, la prioridad no se toca: se cambia aparte, con un clic (`setIdeaPriority`). */
+export async function updateIdea(q: Q, id: string, version: number | null, input: Omit<IdeaInput, "priority"> & { priority?: IdeaPriority }) {
   await updateVersioned(q, "ideas", id, version, {
     title: input.title, body: input.body, target_month: input.target_month, target_label: input.target_label,
-    priority: input.priority, effort: input.effort,
+    effort: input.effort, ...(input.priority ? { priority: input.priority } : {}),
   });
 }
 
@@ -81,31 +82,4 @@ export async function listThemes(q: Q, clientId: string): Promise<string[]> {
     "select distinct target_label as t from ideas where client_id = $1 and target_label <> '' order by 1 limit 100", [clientId],
   );
   return rows.map((r) => r.t);
-}
-
-export type IdeaGroupKey = "late" | "now" | "next" | "later" | "none";
-export type IdeaGroup = { key: IdeaGroupKey; ideas: Idea[] };
-
-const GROUP_ORDER: IdeaGroupKey[] = ["late", "now", "next", "later", "none"];
-const PRIORITY_RANK: Record<IdeaPriority, number> = { high: 0, medium: 1, low: 2 };
-
-/**
- * Grupos por urgencia del mes respecto a hoy: atrasadas, este mes, el próximo, más adelante y sin fecha (sin grupos
- * vacíos). Dentro de cada grupo, prioridad alta primero; después el mes más cercano y la idea más reciente.
- */
-export function groupIdeas(ideas: Idea[], today: LocalDate): IdeaGroup[] {
-  const now = today.slice(0, 7);
-  const next = addMonths(now, 1);
-  const keyOf = (i: Idea): IdeaGroupKey => {
-    if (!i.target_month) return "none";
-    const ym = i.target_month.slice(0, 7);
-    return ym < now ? "late" : ym === now ? "now" : ym === next ? "next" : "later";
-  };
-  const sorted = [...ideas].sort((a, b) =>
-    PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]
-    || (a.target_month ?? "").localeCompare(b.target_month ?? "")
-    || new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-  return GROUP_ORDER
-    .map((key) => ({ key, ideas: sorted.filter((i) => keyOf(i) === key) }))
-    .filter((g) => g.ideas.length > 0);
 }
