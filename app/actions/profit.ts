@@ -4,6 +4,7 @@ import { run, type ActionState } from "@/lib/action";
 import { requireUser } from "@/lib/auth";
 import type { Q } from "@/lib/db";
 import { isYearMonth } from "@/lib/dates";
+import { readCsvFile } from "@/lib/results/csv";
 import { AppError, toAppError } from "@/lib/errors";
 import { bool, oneOf, text, uuid } from "@/lib/form";
 import { decimal, percent } from "@/lib/profit/form";
@@ -128,7 +129,7 @@ async function readFile(fd: FormData): Promise<ParsedProfitFile> {
   if (!file.name.toLowerCase().endsWith(".csv")) throw new AppError("Sube un archivo .csv.");
   if (file.size > MAX_FILE) throw new AppError("El archivo pesa más de 512 KB.");
   if (file.size === 0) throw new AppError("El archivo está vacío.");
-  const parsed = parseProfitCsv(await file.text());
+  const parsed = parseProfitCsv(await readCsvFile(file));
   if (!parsed) {
     throw new AppError("No reconozco el archivo. Sube el export de Shopify de ventas por producto y variante, el escandallo de productos, los costes fijos o los gastos mensuales.");
   }

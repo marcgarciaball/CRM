@@ -1,6 +1,7 @@
 import { isYearMonth, type YearMonth } from "../dates";
 import { AppError } from "../errors";
-import { parseCsv } from "../results/csv";
+import { readNumber } from "../numbers";
+import { checkHeader, parseCsv } from "../results/csv";
 import type { FixedCostGroup, Product, ProductSale } from "./types";
 
 export type ProductInput = Omit<Product, "id">;
@@ -12,12 +13,12 @@ export type ParsedProfitFile =
   | { kind: "fixed_costs"; rows: FixedCostInput[] }
   | { kind: "expenses"; rows: ExpenseInput[] };
 
-const NUMBER = /^-?\d+(\.\d+)?$/;
 function num(cell: string | undefined, line: number, column: string): number | null {
   const v = (cell ?? "").trim();
   if (!v) return null;
-  if (!NUMBER.test(v)) throw new AppError(`Fila ${line}: ${column} no es un número («${v}»).`);
-  return Number(v);
+  const n = readNumber(v);
+  if (n === undefined) throw new AppError(`Fila ${line}: ${column} no es un número («${v}»).`);
+  return n;
 }
 const cellOf = (header: string[], cells: string[]) => (name: string) => {
   const i = header.indexOf(name);
@@ -32,6 +33,7 @@ export function parseProfitCsv(text: string): ParsedProfitFile | null {
   const rows = parseCsv(text);
   if (rows.length === 0) return null;
   const header = rows[0].map((h) => h.trim());
+  checkHeader(header);
   const body = rows.slice(1);
   const has = (...cols: string[]) => cols.every((c) => header.includes(c));
   if (has("Month", "Product title", "Product variant title", "Net sales", "Quantity ordered")) return productSales(header, body);

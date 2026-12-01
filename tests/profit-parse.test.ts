@@ -87,6 +87,9 @@ describe("otros archivos", () => {
     expect(parseProfitCsv("")).toBeNull();
   });
   it("número no válido con su fila", () => {
-    expect(() => parseProfitCsv("mes,gastos,comentario\n2026-04,\"1.234,5\",")).toThrow("Fila 2: gastos no es un número");
+    expect(() => parseProfitCsv("mes,gastos,comentario\n2026-04,mil,")).toThrow("Fila 2: gastos no es un número");
+  });
+  it("acepta números con formato español", () => {
+    expect(parseProfitCsv("mes,gastos,comentario\n2026-04,\"1.234,5\",")).toMatchObject({ kind: "expenses", rows: [{ amount: 1234.5 }] });
   });
 });

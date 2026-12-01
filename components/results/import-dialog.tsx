@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Upload, X } from "lucide-react";
 import { clearResultsAction, importResultsAction } from "@/app/actions/results";
 import { ActionForm } from "@/components/action-form";
+import { CsvFileInput } from "@/components/csv-file-input";
 
 /** «Importar CSV»: ventana con el campo de archivo y qué formatos se admiten. */
 export function ImportDialog({ clientId }: { clientId: string }) {
@@ -26,7 +27,7 @@ export function ImportDialog({ clientId }: { clientId: string }) {
             <ActionForm action={importResultsAction} submitLabel="Importar" pendingLabel="Importando…" resetOnSuccess>
               <input type="hidden" name="client_id" value={clientId} />
               <label className="label" htmlFor="import-file">Archivo CSV (máximo 512 KB)</label>
-              <input id="import-file" name="file" type="file" accept=".csv,text/csv" required className="field" />
+              <CsvFileInput id="import-file" />
             </ActionForm>
           </div>
         )}

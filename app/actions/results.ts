@@ -3,6 +3,7 @@
 import { run, type ActionState } from "@/lib/action";
 import { requireUser } from "@/lib/auth";
 import type { Q } from "@/lib/db";
+import { readCsvFile } from "@/lib/results/csv";
 import { AppError, toAppError } from "@/lib/errors";
 import { text, uuid } from "@/lib/form";
 import { parseResultsCsv, type ParsedFile } from "@/lib/results/parse";
@@ -30,7 +31,7 @@ async function readFile(fd: FormData): Promise<ParsedFile> {
   if (!file.name.toLowerCase().endsWith(".csv")) throw new AppError("Sube un archivo .csv.");
   if (file.size > MAX_RESULTS_FILE) throw new AppError("El archivo pesa más de 512 KB.");
   if (file.size === 0) throw new AppError("El archivo está vacío.");
-  return parseResultsCsv(await file.text());
+  return parseResultsCsv(await readCsvFile(file));
 }
 
 /** Importa el histórico mensual o el informe de Meta. El archivo se lee entero antes de escribir nada. */

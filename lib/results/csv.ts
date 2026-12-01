@@ -1,3 +1,5 @@
+import { AppError } from "../errors";
+
 /** CSV separado por comas (RFC 4180): comillas, comillas dobladas, saltos de línea dentro de comillas y CRLF. */
 export function parseCsv(text: string): string[][] {
   const src = text.replace(/^﻿/, "");
@@ -24,4 +26,26 @@ export function parseCsv(text: string): string[][] {
   row.push(cell);
   rows.push(row);
   return rows.filter((r) => r.some((c) => c.trim() !== ""));
+}
+
+/**
+ * Texto de un CSV subido. Avisa si es un Excel (.xlsx renombrado) y acepta archivos guardados en Windows
+ * (Windows-1252) además de UTF-8, para que los acentos no salgan rotos.
+ */
+export async function readCsvFile(file: Blob): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
+    throw new AppError("Es un archivo de Excel. Ábrelo y guárdalo como «CSV UTF-8 (delimitado por comas)».");
+  }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
+/** Cabecera sin columnas repetidas: si una sale dos veces, no sabríamos cuál leer. */
+export function checkHeader(header: string[]): void {
+  const dup = header.find((h, i) => h !== "" && header.indexOf(h) !== i);
+  if (dup) throw new AppError(`La columna «${dup}» aparece dos veces.`);
 }

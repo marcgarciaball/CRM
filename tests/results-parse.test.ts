@@ -39,10 +39,15 @@ describe("histórico mensual", () => {
     expect(r.rows[0].data_until).toBe("2026-11-02");
   });
 
+  it("acepta números con formato español", () => {
+    const r = parseResultsCsv("mes,ventas_brutas\n2026-01,\"1.234,5\"");
+    expect(r.kind === "monthly" && r.rows[0].ventas_brutas).toBe(1234.5);
+  });
+
   it.each([
     ["mes,foo\n2026-01,1", "Columnas desconocidas: foo"],
     ["mes,ventas_brutas\n2026-13,1", "Fila 2: mes no válido"],
-    ["mes,ventas_brutas\n2026-01,\"1.234,5\"", "Fila 2: ventas_brutas no es un número"],
+    ["mes,ventas_brutas\n2026-01,n/d", "Fila 2: ventas_brutas no es un número"],
     ["mes,ventas_brutas\n2026-01,1\n2026-01,2", "El mes 2026-01 aparece dos veces"],
     ["mes,datos_hasta\n2026-01,2026-02-01", "Fila 2: datos_hasta no es de 2026-01"],
     ["mes,ventas_brutas", "El archivo no tiene filas"],

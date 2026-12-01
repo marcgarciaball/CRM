@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Upload, X } from "lucide-react";
 import { importProfitAction } from "@/app/actions/profit";
 import { ActionForm } from "@/components/action-form";
+import { CsvFileInput } from "@/components/csv-file-input";
 
 /** «Importar CSV» de Rentabilidad: ventas por producto (todo el equipo); escandallo, costes fijos y gastos (Propiedad). */
 export function ProfitImportDialog({ clientId, isOwner }: { clientId: string; isOwner: boolean }) {
@@ -26,7 +27,7 @@ export function ProfitImportDialog({ clientId, isOwner }: { clientId: string; is
             <ActionForm action={importProfitAction} submitLabel="Importar" pendingLabel="Importando…" resetOnSuccess>
               <input type="hidden" name="client_id" value={clientId} />
               <label className="label" htmlFor="profit-file">Archivo CSV (máximo 512 KB)</label>
-              <input id="profit-file" name="file" type="file" accept=".csv,text/csv" required className="field" />
+              <CsvFileInput id="profit-file" />
               {isOwner && (
                 <div className="mt-3">
                   <label className="label" htmlFor="profit-confirm">Para escandallo o costes fijos, escribe SUSTITUIR</label>

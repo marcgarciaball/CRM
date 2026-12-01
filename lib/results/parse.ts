@@ -1,20 +1,21 @@
 import { isLocalDate, isYearMonth } from "../dates";
 import { AppError } from "../errors";
+import { readNumber } from "../numbers";
 import { IGNORED_MONTHLY, MONTHLY_FIELDS, type MetaAdRow, type MonthlyField, type MonthlyRow } from "./columns";
-import { parseCsv } from "./csv";
+import { checkHeader, parseCsv } from "./csv";
 
 export type ParsedFile =
   | { kind: "monthly"; rows: MonthlyRow[]; warnings: string[] }
   | { kind: "meta"; rows: MetaAdRow[]; warnings: string[] };
 
-const NUMBER = /^-?\d+(\.\d+)?$/;
 
 /** Número del CSV (punto decimal). Vacío → null; cualquier otra cosa es un error de la fila. */
 function num(cell: string | undefined, line: number, column: string): number | null {
   const v = (cell ?? "").trim();
   if (!v) return null;
-  if (!NUMBER.test(v)) throw new AppError(`Fila ${line}: ${column} no es un número («${v}»).`);
-  return Number(v);
+  const n = readNumber(v);
+  if (n === undefined) throw new AppError(`Fila ${line}: ${column} no es un número («${v}»).`);
+  return n;
 }
 
 /**
@@ -25,6 +26,7 @@ export function parseResultsCsv(text: string): ParsedFile {
   const rows = parseCsv(text);
   if (rows.length === 0) throw new AppError("El archivo está vacío.");
   const header = rows[0].map((h) => h.trim());
+  checkHeader(header);
   if (header.includes("mes")) return parseMonthly(header, rows.slice(1));
   if (header.includes("Nombre de la campaña") && header.includes("Importe gastado (EUR)")) return parseMeta(header, rows.slice(1));
   if (header.length === 1 && header[0].includes(";")) {
