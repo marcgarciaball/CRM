@@ -4,6 +4,19 @@ Actualizado: 2026-12-01
 
 (Antes «Amapola Workspace». Las notas de historial de más abajo conservan los nombres de su momento.)
 
+## Ideas (2026-12-01)
+- Pestaña **Ideas** en cada cliente (`/c/<cliente>/ideas`, tras Recursos): ideas sueltas o de un brainstorming con
+  «para cuándo» aproximado (mes opcional + momento libre, p. ej. «San Valentín») y estado Pendiente / Usada / Descartada.
+  Por defecto solo pendientes, la fecha más cercana primero y sin fecha al final; las pendientes de un mes ya pasado salen
+  como «Fecha pasada». Búsqueda en título y texto. Permisos como Recursos (borrar, solo la Propiedad; cliente archivado,
+  solo lectura). Diseño: `docs/superpowers/specs/2026-12-01-ideas-design.md`; plan: `docs/superpowers/plans/2026-12-01-ideas.md`.
+- Migración `20261201000020_ideas.sql` (tabla `ideas`, RLS, triggers de autoría, versión y cliente fijo).
+- Verificado: `npm run check` (339 pruebas, build); demo con `next start` y acciones por HTTP: crear (mes mal formado y
+  título vacío dan su error), orden y «Fecha pasada», marcar usada y filtros, búsqueda, edición con conflicto de versión,
+  borrar (miembro rechazado, Propiedad sí), id inexistente → 404. NO verificado en navegador (el sandbox no deja abrir
+  Chromium): el desplegable «Más detalles», el campo de mes y la barra inferior del móvil con 8 pestañas.
+- **Pendiente en producción**: aplicar `20261201000020_ideas.sql`.
+
 ## Revisión del cliente y avisos por email (2026-12-01)
 Decisiones de Marc: el cliente **también valida** desde el enlace; emails con **Resend**; Maite (dueña de Amapola)
 sigue como Miembro y valida con un enlace de revisión, sin usar la plataforma.

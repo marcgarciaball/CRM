@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  QUICK_CREATE_PARAM, campaignPath, clientPath, deliverablePath, newClientPath, quickCreatePath, resourcePath, swapClient, taskPath,
+  QUICK_CREATE_PARAM, campaignPath, clientPath, deliverablePath, ideaPath, newClientPath, quickCreatePath, resourcePath, swapClient, taskPath,
 } from "@/lib/paths";
 
 describe("rutas por cliente", () => {
@@ -12,6 +12,7 @@ describe("rutas por cliente", () => {
     expect(deliverablePath({ client_id: "C", id: "D" })).toBe("/c/C/trabajo/entregables/D");
     expect(campaignPath({ client_id: "C", id: "K" })).toBe("/c/C/campanas/K");
     expect(resourcePath({ client_id: "C", id: "R" })).toBe("/c/C/recursos/R");
+    expect(ideaPath({ client_id: "C", id: "I" })).toBe("/c/C/ideas/I");
   });
 
   it("cambia de cliente manteniendo la sección y sin los identificadores de detalle", () => {
@@ -20,6 +21,7 @@ describe("rutas por cliente", () => {
     expect(swapClient("/c/A/campanas/K", "B")).toBe("/c/B/campanas");
     expect(swapClient("/c/A/recursos", "B")).toBe("/c/B/recursos");
     expect(swapClient("/c/A/ajustes", "B")).toBe("/c/B/ajustes");
+    expect(swapClient("/c/A/ideas/I", "B")).toBe("/c/B/ideas");
     expect(swapClient("/c/A", "B")).toBe("/c/B");
     expect(swapClient("/c/A/otra-cosa", "B")).toBe("/c/B");
     expect(swapClient("/novedades", "B")).toBe("/c/B");

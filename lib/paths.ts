@@ -9,8 +9,9 @@ export const taskPath = (x: Ref) => clientPath(x.client_id, "trabajo", "tareas",
 export const deliverablePath = (x: Ref) => clientPath(x.client_id, "trabajo", "entregables", x.id);
 export const campaignPath = (x: Ref) => clientPath(x.client_id, "campanas", x.id);
 export const resourcePath = (x: Ref) => clientPath(x.client_id, "recursos", x.id);
+export const ideaPath = (x: Ref) => clientPath(x.client_id, "ideas", x.id);
 
-const SECTIONS = ["calendario", "trabajo", "campanas", "recursos", "ajustes"];
+const SECTIONS = ["calendario", "trabajo", "campanas", "recursos", "ideas", "ajustes"];
 
 /** La misma sección en otro cliente, sin identificadores de detalle; cualquier otra ruta lleva al resumen del cliente. */
 export function swapClient(pathname: string, toClientId: string): string {

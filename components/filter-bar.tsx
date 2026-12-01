@@ -3,7 +3,11 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 
-export type FilterDef = { name: string; label: string; options: { id: string; label: string }[] };
+export type FilterDef = {
+  name: string; label: string; options: { id: string; label: string }[];
+  /** Texto de la opción sin filtro (por defecto «Todos»). */
+  emptyLabel?: string;
+};
 
 /** Filtros en la URL (se pueden compartir y sobreviven a la recarga). */
 export function FilterBar({ filters, search }: { filters: FilterDef[]; search?: { name: string; label: string } }) {
@@ -30,7 +34,7 @@ export function FilterBar({ filters, search }: { filters: FilterDef[]; search?: 
         <div key={f.name} className="min-w-32">
           <label className="label" htmlFor={`filter-${f.name}`}>{f.label}</label>
           <select id={`filter-${f.name}`} className="field" value={params.get(f.name) ?? ""} onChange={(e) => set(f.name, e.target.value)}>
-            <option value="">Todos</option>
+            <option value="">{f.emptyLabel ?? "Todos"}</option>
             {f.options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
           </select>
         </div>
