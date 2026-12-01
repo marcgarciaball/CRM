@@ -13,8 +13,8 @@ const itemsFor = (clientId?: string) => clientId
     { href: clientPath(clientId, "campanas"), label: "Campañas", icon: Megaphone },
     { href: clientPath(clientId, "resultados"), label: "Resultados", icon: ChartColumn },
     { href: clientPath(clientId, "rentabilidad"), label: "Rentabilidad", icon: PiggyBank },
-    { href: clientPath(clientId, "recursos"), label: "Recursos", icon: Link2 },
     { href: clientPath(clientId, "ideas"), label: "Ideas", icon: Lightbulb },
+    { href: clientPath(clientId, "recursos"), label: "Recursos", icon: Link2 },
   ]
   : [
     { href: "/", label: "Inicio", icon: Home },
