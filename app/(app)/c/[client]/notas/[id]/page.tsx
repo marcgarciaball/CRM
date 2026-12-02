@@ -24,8 +24,9 @@ export default async function NotePage({ params }: { params: Promise<{ client: s
   return (
     <div className="max-w-3xl">
       <p className="eyebrow mb-2"><Link href={clientPath(client.id, "notas")} className="hover:underline">← Notas</Link></p>
-      {/* `key`: tras recargar con otra versión, el editor empieza de cero con ella. */}
-      <NoteEditor key={`${note.id}-${note.version}`} readOnly={readOnly}
+      {/* `key` sin la versión: al refrescarse la página tras guardar, el editor sigue igual (no se pierde lo que se está
+          escribiendo). Tras un conflicto se recarga la página entera. */}
+      <NoteEditor key={note.id} readOnly={readOnly}
         note={{ id: note.id, version: note.version, title: note.title, note_date: note.note_date, content: note.content }} />
       <p className="mt-4 text-xs text-muted">
         Creada por {personName(note.created_by, note.created_by_name, "alguien")} el <span className="font-mono">{formatInstant(note.created_at)}</span>

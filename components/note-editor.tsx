@@ -36,6 +36,8 @@ export function NoteEditor({ note, readOnly }: { note: EditableNote; readOnly: b
   const [title, setTitle] = useState(note.title);
   const [date, setDate] = useState(note.note_date);
   const [status, setStatus] = useState<Status>({ kind: "saved" });
+  // Contenido de partida, fijo: al refrescarse la página tras guardar llega otro objeto y no debe tocar el editor.
+  const [initialContent] = useState(note.content);
   // Lo último escrito y la versión guardada: se leen al guardar, fuera del render.
   const latest = useRef({ title: note.title, date: note.note_date, content: note.content as unknown });
   const version = useRef(note.version);
@@ -58,7 +60,12 @@ export function NoteEditor({ note, readOnly }: { note: EditableNote; readOnly: b
     try {
       result = await saveNoteAction({ id: note.id, version: version.current, title, note_date: date, content });
     } catch {
-      result = { error: "No hay conexión." };
+      // Sin conexión o fallo del servidor: se reintenta solo.
+      saving.current = false;
+      dirty.current = true;
+      setStatus({ kind: "error", message: "No se ha podido guardar. Reintentando…" });
+      timer.current = setTimeout(save, RETRY_DELAY);
+      return;
     }
     saving.current = false;
     if (result?.conflict) {
@@ -66,9 +73,10 @@ export function NoteEditor({ note, readOnly }: { note: EditableNote; readOnly: b
       dirty.current = true;
       setStatus({ kind: "conflict" });
     } else if (result?.error) {
+      // Error con explicación (sin permiso, nota borrada, demasiado larga…): reintentar no lo arregla. Se vuelve a
+      // intentar con el siguiente cambio.
       dirty.current = true;
       setStatus({ kind: "error", message: result.error });
-      timer.current = setTimeout(save, RETRY_DELAY);
     } else {
       if (result?.version) version.current = result.version;
       if (dirty.current) schedule(); else setStatus({ kind: "saved", at: new Date() });
@@ -88,7 +96,7 @@ export function NoteEditor({ note, readOnly }: { note: EditableNote; readOnly: b
 
   const editor = useEditor({
     extensions,
-    content: note.content,
+    content: initialContent,
     editable: !readOnly,
     immediatelyRender: false,
     editorProps: { attributes: { class: "note-content", "aria-label": "Texto de la nota" } },
