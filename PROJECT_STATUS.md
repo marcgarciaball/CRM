@@ -4,6 +4,20 @@ Actualizado: 2026-12-01
 
 (Antes «Amapola Workspace». Las notas de historial de más abajo conservan los nombres de su momento.)
 
+## Notas (2026-12-01)
+- Marc: un sitio para las notas de las weeklies de cada cliente, tipo Word, ordenadas por fecha. Pestaña **Notas** en
+  cada cliente (`/c/<cliente>/notas`, tras Ideas): lista por fecha (la más reciente arriba) con extracto, quién y cuándo,
+  y buscador en título y texto; «Nueva nota» crea «Weekly <día de mes>» con la fecha de hoy y abre el editor.
+- Editor **Tiptap 3** (`components/note-editor.tsx`): títulos, negrita, cursiva, enlaces, listas, casillas,
+  deshacer. Guardado automático a 1,5 s de dejar de escribir, al cambiar de pestaña y al salir; aviso local
+  («Sin guardar / Guardando… / ✓ Guardado hh:mm»), reintento si falla, aviso del navegador al cerrar con cambios. Si otra
+  persona guardó antes (versión), deja de guardar y lo avisa sin pisar nada.
+- El JSON se limpia en el servidor (`lib/note-doc.ts`: solo los bloques y marcas del editor, enlaces http/https/mailto)
+  y nunca se pinta como HTML. `content_text` guarda el texto plano para buscar. Permisos como Ideas.
+- El guardado automático no refresca la app (`run(..., { revalidate: false })`).
+- Diseño: `docs/superpowers/specs/2026-12-01-notas-design.md`; plan: `docs/superpowers/plans/2026-12-01-notas.md`.
+- Migración `20261201000040_notes.sql`.
+
 ## Aviso de «Guardando…» en toda la app (2026-12-01)
 - Marc: que en TODO se vea que se está guardando y no se pulse varias veces. Ahora:
   - Botón pulsado: ruedita en su sitio (mismo tamaño) y desactivado; formularios: «⟳ Guardando…» y no se reenvían con

@@ -84,6 +84,7 @@ export default function HelpPage() {
           ["Resultados", "Ventas, pedidos, descuentos, inversión en Meta, conversión y clientes, mes a mes y frente al año anterior."],
           ["Rentabilidad", "Escandallo de cada producto, márgenes, qué potenciar, gastos frente a ventas y punto de equilibrio."],
           ["Ideas", "Ideas sueltas o de un brainstorming en una tabla: pincha el encabezado de una columna (prioridad, idea, tema, para cuándo, esfuerzo) para ordenar por ella; por defecto, lo más urgente arriba. Pincha una idea para abrirla en una ventana: leerla, cambiar su prioridad con un clic o editarla. ✓ la marca como usada y ✕ la descarta: sigue guardada, pero sale de las pendientes."],
+          ["Notas", "Las notas del equipo (weeklies, planes del mes, brainstormings) como documentos con formato: títulos, negritas, listas y casillas. «Nueva nota» la crea con la fecha de hoy; se guarda sola mientras escribes. La lista sale por fecha, la más reciente arriba, y el buscador mira dentro del texto. Si otra persona cambió la nota mientras escribías, avisa en vez de pisarla."],
           ["Recursos", "Enlaces reutilizables (Figma, Drive, documentos…) que se pueden enganchar a varias tareas o piezas."],
           ["Ajustes", "Datos del cliente y personas con acceso. Archivar un cliente lo deja en solo lectura."],
         ]} />
