@@ -14,7 +14,11 @@ Actualizado: 2026-12-01
   persona guardó antes (versión), deja de guardar y lo avisa sin pisar nada.
 - El JSON se limpia en el servidor (`lib/note-doc.ts`: solo los bloques y marcas del editor, enlaces http/https/mailto)
   y nunca se pinta como HTML. `content_text` guarda el texto plano para buscar. Permisos como Ideas.
-- El guardado automático no refresca la app (`run(..., { revalidate: false })`).
+- El guardado automático no refresca toda la app (`run(..., { revalidate: false })`): solo la lista y la propia nota,
+  para que «Atrás» enseñe lo guardado. El editor no se reinicia al refrescarse (`key` = id de la nota).
+- NO verificado en navegador (sandbox): escribir, barra de formato, casillas, guardado al salir, aviso al cerrar,
+  móvil con 9 pestañas. Por HTTP (demo): lista 200, nota inexistente → «no existe», sin sesión → login.
+- **Pendiente en producción**: aplicar `20261201000040_notes.sql` antes de subir.
 - Diseño: `docs/superpowers/specs/2026-12-01-notas-design.md`; plan: `docs/superpowers/plans/2026-12-01-notas.md`.
 - Migración `20261201000040_notes.sql`.
 
